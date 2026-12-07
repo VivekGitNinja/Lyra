@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lyra — The best night setup.</title>
-<meta name="description" content="Lyra is a free, open-source macOS night-setup music experience: a big clock, a radial audio visualizer, constellation lyrics and a now-playing widget, glowing softly around your screen.">
+<meta name="description" content="Lyra 2.0 is a free, open-source macOS night-setup music experience: a big clock, five audio visualizers, lyrics in four styles, five glow and ambience effects, and a now-playing widget — all glowing softly around your screen.">
 <meta property="og:title" content="Lyra — The best night setup.">
-<meta property="og:description" content="A free, open-source macOS night-setup music experience. Big clock, radial visualizer, constellation lyrics, now-playing widget.">
+<meta property="og:description" content="A free, open-source macOS night-setup music experience. Five visualizers, four lyric styles, five glow effects, ambience light.">
 <meta property="og:type" content="website">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -16,6 +16,7 @@
   <a class="brand" href="#top">Lyra</a>
   <nav>
     <a href="#features">Features</a>
+    <a href="#preview">Preview</a>
     <a href="#demo">Demo</a>
     <a href="#install">Install</a>
     <a class="github-link" href="https://github.com/VivekGitNinja/Lyra">GitHub</a>
@@ -26,6 +27,9 @@
 
   <section class="hero">
     <canvas id="stars" aria-hidden="true"></canvas>
+    <div class="glow-blob blob-a" aria-hidden="true"></div>
+    <div class="glow-blob blob-b" aria-hidden="true"></div>
+    <div class="glow-blob blob-c" aria-hidden="true"></div>
     <div class="hero-inner">
       <p class="eyebrow">Free &middot; Open source &middot; macOS</p>
       <h1>Lyra</h1>
@@ -35,23 +39,57 @@
         and the track you&rsquo;re playing &mdash; all glowing softly at the edges of the dark.</p>
       <div class="cta-row">
         <a class="btn primary" href="#install">Get Lyra free</a>
-        <a class="btn" href="#demo">Watch it work</a>
+        <a class="btn" href="#preview">Try the preview</a>
       </div>
-      <p class="fine">macOS 14+ &middot; Apple silicon recommended &middot; MIT licensed</p>
+      <p class="fine">v2.0 &middot; macOS 14+ &middot; Apple silicon recommended &middot; MIT licensed</p>
+      <p class="fine chips-line"><span class="chip">5 visualizers</span><span class="chip">4 lyric styles</span><span class="chip">5 glow effects</span><span class="chip">Ambience Light</span></p>
     </div>
   </section>
 
-  <section id="features" class="section">
+  <section id="features" class="section reveal">
     <h2>Everything the night needs</h2>
-    <p class="section-lede">Lyra turns an idle Mac into a quiet stage for the music that&rsquo;s playing.</p>
+    <p class="section-lede">Lyra turns an idle Mac into a quiet stage for the music that&rsquo;s playing &mdash; and now
+      every part of the stage has more than one way to shine.</p>
+
+    <div class="showcase">
+      <article class="showcase-card">
+        <h3>Visualizers</h3>
+        <p>Five ways to watch the music move, all driven by the real audio spectrum.</p>
+        <div class="chip-row">
+          <span class="chip">Radial</span><span class="chip">Bars</span><span class="chip">Wave</span><span class="chip">Circle</span><span class="chip">Particles</span>
+        </div>
+      </article>
+      <article class="showcase-card">
+        <h3>Lyrics</h3>
+        <p>Synced lyrics from the free LRCLIB database, shown four ways.</p>
+        <div class="chip-row">
+          <span class="chip">Constellation</span><span class="chip">Karaoke</span><span class="chip">Fade</span><span class="chip">Typewriter</span>
+        </div>
+      </article>
+      <article class="showcase-card">
+        <h3>Glow &amp; ambience</h3>
+        <p>Five effects wrap the screen in light, tinted by the album&rsquo;s own colours.</p>
+        <div class="chip-row">
+          <span class="chip">Edge Glow</span><span class="chip">Ambience Light</span><span class="chip">Beat Glow</span><span class="chip">Gradient Flow</span><span class="chip">Rainbow</span>
+        </div>
+      </article>
+      <article class="showcase-card">
+        <h3>Animation, everywhere</h3>
+        <p>Track changes crossfade, lyrics pop, the clock fades each minute, the window fades in and out &mdash; at Slow, Normal or Fast speed.</p>
+        <div class="chip-row">
+          <span class="chip">Crossfade</span><span class="chip">Lyric pop</span><span class="chip">Clock fade</span><span class="chip">Window fade</span>
+        </div>
+      </article>
+    </div>
+
     <div class="grid">
       <article>
         <h3>Big clock</h3>
-        <p>The time, large and thin, with the date above it &mdash; the way a night screen should read at 2&nbsp;a.m.</p>
+        <p>The time, large and thin, with the date above it &mdash; the way a night screen should read at 2&nbsp;a.m. It fades gently into each new minute.</p>
       </article>
       <article>
-        <h3>Radial visualizer</h3>
-        <p>Ninety thin bars radiate in an arc around a circle, driven by the real audio spectrum. On every beat, the whole ring pulses.</p>
+        <h3>Album art</h3>
+        <p>The cover, large above the visualizer, scaling in softly when the track changes, with a shadow in the artwork&rsquo;s own colours.</p>
       </article>
       <article>
         <h3>Constellation lyrics</h3>
@@ -59,11 +97,11 @@
       </article>
       <article>
         <h3>Now-playing widget</h3>
-        <p>A small glass card with the artwork, track and artist, a seekable progress bar, and previous, play/pause and next controls.</p>
+        <p>A small glass card with the artwork, track and artist, a seekable progress bar that moves smoothly, and previous, play/pause and next controls.</p>
       </article>
       <article>
-        <h3>Edge glow</h3>
-        <p>A soft white glow hugs the inside edges of the screen. With two colours, the outer layers take their tint from the album art.</p>
+        <h3>Ambience Light</h3>
+        <p>The room-filling glow: the whole screen bathed in soft washes of the album&rsquo;s colours bleeding in from the edges.</p>
       </article>
       <article>
         <h3>Spotify &amp; Apple Music</h3>
@@ -75,12 +113,38 @@
       </article>
       <article>
         <h3>Yours to shape</h3>
-        <p>Toggle the clock, visualizer, lyrics or glow, pick a display, set the glow intensity and animation mode, or launch at login.</p>
+        <p>Pick a visualizer, lyric style and glow effect, set the glow intensity and animation speed, choose a display, or launch at login.</p>
       </article>
     </div>
   </section>
 
-  <section id="demo" class="section">
+  <section id="preview" class="section reveal">
+    <h2>Try it right here</h2>
+    <p class="section-lede">A live miniature of night mode, running in your browser. Switch the visualizer and glow and watch it change &mdash; playing &ldquo;All The Stars&rdquo; by Kendrick Lamar.</p>
+    <div class="preview-frame">
+      <canvas id="preview" width="960" height="560" aria-label="Animated preview of Lyra night mode"></canvas>
+      <div class="preview-controls">
+        <div class="preview-group">
+          <span class="preview-label">Visualizer</span>
+          <button class="pill active" data-viz="radial">Radial</button>
+          <button class="pill" data-viz="bars">Bars</button>
+          <button class="pill" data-viz="wave">Wave</button>
+          <button class="pill" data-viz="circle">Circle</button>
+          <button class="pill" data-viz="particles">Particles</button>
+        </div>
+        <div class="preview-group">
+          <span class="preview-label">Glow</span>
+          <button class="pill active" data-glow="ambience">Ambience</button>
+          <button class="pill" data-glow="edge">Edge</button>
+          <button class="pill" data-glow="beat">Beat</button>
+          <button class="pill" data-glow="rainbow">Rainbow</button>
+        </div>
+      </div>
+    </div>
+    <p class="fine">The preview is a simulation in your browser &mdash; the real app renders the same scene on your Mac, driven by your actual music.</p>
+  </section>
+
+  <section id="demo" class="section reveal">
     <h2>Watch it work</h2>
     <p class="section-lede">Thirty-two seconds inside night mode, playing &ldquo;All The Stars&rdquo; by Kendrick Lamar.</p>
     <video controls autoplay muted loop playsinline preload="metadata" poster="">
@@ -90,7 +154,7 @@
     <p class="fine">The clock ticks, the visualizer moves with the music, the lyrics advance word by word, and the progress bar fills.</p>
   </section>
 
-  <section id="install" class="section">
+  <section id="install" class="section reveal">
     <h2>Install</h2>
     <p class="section-lede">Build it from source with Xcode &mdash; it takes a minute.</p>
     <ol class="steps">
@@ -118,7 +182,7 @@ cd Lyra</code></pre>
     </div>
   </section>
 
-  <section class="section cta">
+  <section class="section cta reveal">
     <h2>Free, forever.</h2>
     <p class="section-lede">Lyra is open source under the MIT license. No account, no subscription, no tracking.</p>
     <div class="cta-row">
