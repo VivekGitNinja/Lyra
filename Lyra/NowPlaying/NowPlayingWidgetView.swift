@@ -8,6 +8,7 @@ struct NowPlayingWidgetView: View {
     @ObservedObject var trackPoller: TrackPoller
 
     @State private var dragFraction: Double?
+    @State private var appeared = false
 
     var body: some View {
         let track = trackPoller.track ?? .placeholder
@@ -19,6 +20,8 @@ struct NowPlayingWidgetView: View {
                         .aspectRatio(contentMode: .fill)
                         .frame(width: 44, height: 44)
                         .cornerRadius(8)
+                        .id(trackPoller.track?.identity ?? "no-track")
+                        .transition(.scale(scale: 0.85).combined(with: .opacity))
                 } else {
                     ZStack {
                         RoundedRectangle(cornerRadius: 8)
@@ -88,19 +91,26 @@ struct NowPlayingWidgetView: View {
         .background(.ultraThinMaterial)
         .cornerRadius(20)
         .shadow(color: .black.opacity(0.5), radius: 20, x: 0, y: 8)
+        // Entrance: slides up and fades in when night mode appears.
+        .scaleEffect(appeared ? 1 : 0.94)
+        .opacity(appeared ? 1 : 0)
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.4)) { appeared = true }
+        }
+        .animation(.easeInOut(duration: 0.25), value: trackPoller.track?.identity)
     }
 
     private var progressFraction: Double {
         let track = trackPoller.track
         guard let duration = track?.duration, duration > 0 else { return 0 }
-        return min(1, max(0, trackPoller.position / duration))
+        return min(1, max(0, trackPoller.smoothPosition() / duration))
     }
 
-    private var currentPosition: Double { trackPoller.position }
+    private var currentPosition: Double { trackPoller.smoothPosition() }
 
     private var remainingTime: Double {
         let duration = trackPoller.track?.duration ?? 0
-        return max(0, duration - trackPoller.position)
+        return max(0, duration - trackPoller.smoothPosition())
     }
 
     private func formatTime(_ seconds: Double) -> String {

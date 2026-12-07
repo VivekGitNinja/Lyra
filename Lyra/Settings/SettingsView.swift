@@ -12,9 +12,28 @@ struct SettingsView: View {
         Form {
             Section("Night Mode") {
                 Toggle("Show clock", isOn: $settings.showClock)
-                Toggle("Show radial visualizer", isOn: $settings.showVisualizer)
-                Toggle("Show constellation lyrics", isOn: $settings.showLyrics)
-                Toggle("Edge glow", isOn: $settings.edgeGlowEnabled)
+                Toggle("Show visualizer", isOn: $settings.showVisualizer)
+                Picker("Visualizer style", selection: $settings.visualizerStyle) {
+                    ForEach(VisualizerStyle.allCases) { style in
+                        Text(style.displayName).tag(style)
+                    }
+                }
+                Toggle("Show lyrics", isOn: $settings.showLyrics)
+                Picker("Lyric style", selection: $settings.lyricStyle) {
+                    ForEach(LyricStyle.allCases) { style in
+                        Text(style.displayName).tag(style)
+                    }
+                }
+                Toggle("Show album art", isOn: $settings.showAlbumArt)
+            }
+
+            Section("Glow & Ambience") {
+                Toggle("Glow", isOn: $settings.edgeGlowEnabled)
+                Picker("Glow effect", selection: $settings.glowEffect) {
+                    ForEach(GlowEffect.allCases) { effect in
+                        Text(effect.displayName).tag(effect)
+                    }
+                }
                 HStack {
                     Text("Glow intensity")
                     Slider(value: $settings.glowIntensity, in: 0...1)
@@ -23,9 +42,17 @@ struct SettingsView: View {
                     Text("1 colour").tag(1)
                     Text("2 colours").tag(2)
                 }
+            }
+
+            Section("Animation") {
                 Picker("Visualizer animation", selection: $settings.animationMode) {
                     ForEach(AnimationMode.allCases) { mode in
                         Text(mode.displayName).tag(mode)
+                    }
+                }
+                Picker("Animation speed", selection: $settings.animationSpeed) {
+                    ForEach(AnimationSpeed.allCases) { speed in
+                        Text(speed.displayName).tag(speed)
                     }
                 }
             }
@@ -67,17 +94,17 @@ struct SettingsView: View {
                         .foregroundColor(.secondary)
                 }
                 Button("Check for Updates…") {
-                    if let url = URL(string: "https://github.com/VivekGitNinja/Nocturne/releases") {
+                    if let url = URL(string: "https://github.com/VivekGitNinja/Lyra/releases") {
                         NSWorkspace.shared.open(url)
                     }
                 }
-                Button("Quit Nocturne") {
+                Button("Quit Lyra") {
                     NSApp.terminate(nil)
                 }
             }
         }
         .formStyle(.grouped)
-        .frame(width: 480, height: 560)
+        .frame(width: 480, height: 640)
         .onAppear {
             launchAtLoginState = LoginItemManager.isEnabled
         }

@@ -1,12 +1,13 @@
 import Accelerate
 import AudioToolbox
+import Combine
 import CoreAudio
 import Foundation
 
 /// C render callback for the CoreAudio output-device tap.
 /// Receives the audio that macOS is sending to the speakers and stores it
 /// in the monitor's ring buffer.
-private func nocturneAudioTapCallback(
+private func lyraAudioTapCallback(
     inRefCon: UnsafeMutableRawPointer,
     ioActionFlags: UnsafeMutablePointer<AudioUnitRenderActionFlags>,
     inTimeStamp: UnsafePointer<AudioTimeStamp>,
@@ -164,7 +165,7 @@ final class AudioLevelMonitor: ObservableObject {
 
         // Install the render callback.
         var callback = AURenderCallbackStruct(
-            inputProc: nocturneAudioTapCallback,
+            inputProc: lyraAudioTapCallback,
             inputProcRefCon: Unmanaged.passUnretained(self).toOpaque())
         guard AudioUnitSetProperty(unit, kAudioOutputUnitProperty_SetInputCallback, kAudioUnitScope_Global, 0,
                                    &callback, UInt32(MemoryLayout<AURenderCallbackStruct>.size)) == noErr else {

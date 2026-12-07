@@ -3,7 +3,7 @@ import Carbon
 
 /// Global keyboard shortcut: Control + Command + N toggles night mode.
 ///
-/// Implemented with the Carbon hot-key API so it works even when Nocturne
+/// Implemented with the Carbon hot-key API so it works even when Lyra
 /// is not the active app (no Accessibility permission needed).
 final class HotKeyManager {
 

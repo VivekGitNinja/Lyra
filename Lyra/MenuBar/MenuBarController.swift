@@ -13,7 +13,7 @@ final class MenuBarController {
         if let button = statusItem.button {
             button.image = NSImage(
                 systemSymbolName: "moon.stars.fill",
-                accessibilityDescription: "Nocturne"
+                accessibilityDescription: "Lyra"
             )
         }
         updateMenu()
@@ -41,7 +41,7 @@ final class MenuBarController {
         menu.addItem(.separator())
 
         let quitItem = NSMenuItem(
-            title: "Quit Nocturne",
+            title: "Quit Lyra",
             action: #selector(quit),
             keyEquivalent: "q"
         )

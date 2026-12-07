@@ -42,7 +42,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(nightModeVisibilityChanged),
-            name: .nocturneNightModeVisibilityChanged,
+            name: .lyraNightModeVisibilityChanged,
             object: nil
         )
     }
@@ -59,6 +59,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 }
 
 extension Notification.Name {
-    static let nocturneNightModeVisibilityChanged =
-        Notification.Name("NocturneNightModeVisibilityChanged")
+    static let lyraNightModeVisibilityChanged =
+        Notification.Name("LyraNightModeVisibilityChanged")
 }

@@ -1,4 +1,5 @@
 import AppKit
+import Combine
 import Foundation
 
 /// Polls Spotify / Apple Music once a second and publishes the current
@@ -14,8 +15,21 @@ final class TrackPoller: ObservableObject {
     @Published var artwork: NSImage?
     /// Dominant colours of the current artwork (for the constellation halo).
     @Published var dominantColors: [NSColor] = []
+    /// When `position` was last updated (for smooth interpolation).
+    @Published var lastPositionUpdate = Date()
 
     let lyrics = LyricsStore()
+
+    /// Playback position interpolated smoothly between 1-second polls,
+    /// so typewriter lyrics and progress bars move continuously instead
+    /// of jumping once a second. Clamped to the track duration.
+    func smoothPosition() -> Double {
+        guard isPlaying else { return position }
+        let elapsed = Date().timeIntervalSince(lastPositionUpdate)
+        let duration = track?.duration ?? 0
+        guard duration > 0 else { return position }
+        return min(duration, max(0, position + elapsed))
+    }
 
     private let bridge = MediaPlayerBridge.shared
     private var timer: DispatchSourceTimer?
@@ -54,6 +68,7 @@ final class TrackPoller: ObservableObject {
             self.track = track
             self.isPlaying = state.isPlaying
             self.position = state.position
+            self.lastPositionUpdate = Date()
             if changed {
                 self.lyrics.load(for: track)
                 self.loadArtwork(for: track)

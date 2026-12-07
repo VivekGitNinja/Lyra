@@ -8,7 +8,7 @@ final class NightModeWindow: NSWindow {
 
     override func keyDown(with event: NSEvent) {
         if event.keyCode == 53 { // Escape
-            NotificationCenter.default.post(name: .nocturneHideNightMode, object: nil)
+            NotificationCenter.default.post(name: .lyraHideNightMode, object: nil)
         } else {
             super.keyDown(with: event)
         }
@@ -33,7 +33,7 @@ final class NightModeWindowController {
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(hideFromNotification),
-            name: .nocturneHideNightMode,
+            name: .lyraHideNightMode,
             object: nil
         )
     }
@@ -53,18 +53,33 @@ final class NightModeWindowController {
             window.isOpaque = false
             window.backgroundColor = .black
             window.hasShadow = false
+            window.alphaValue = 0
             self.window = window
         }
         // Re-frame in case the chosen display changed.
         window?.setFrame(settings.screenForNightMode().frame, display: true)
         window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
-        NotificationCenter.default.post(name: .nocturneNightModeVisibilityChanged, object: nil)
+        // Fade in.
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = settings.animationSpeed.transitionDuration
+            window?.animator().alphaValue = 1
+        }
+        NotificationCenter.default.post(name: .lyraNightModeVisibilityChanged, object: nil)
     }
 
     func hide() {
-        window?.orderOut(nil)
-        NotificationCenter.default.post(name: .nocturneNightModeVisibilityChanged, object: nil)
+        guard let window = window, window.isVisible else { return }
+        // Fade out, then order out once the fade finishes.
+        NSAnimationContext.runAnimationGroup({ context in
+            context.duration = settings.animationSpeed.transitionDuration
+            window.animator().alphaValue = 0
+        }, completionHandler: {
+            window.orderOut(nil)
+            // Stay at 0 so the next show() fades in from transparent.
+            window.alphaValue = 0
+        })
+        NotificationCenter.default.post(name: .lyraNightModeVisibilityChanged, object: nil)
     }
 
     func toggle() {
@@ -77,5 +92,5 @@ final class NightModeWindowController {
 }
 
 extension Notification.Name {
-    static let nocturneHideNightMode = Notification.Name("NocturneHideNightMode")
+    static let lyraHideNightMode = Notification.Name("LyraHideNightMode")
 }

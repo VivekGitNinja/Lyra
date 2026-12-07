@@ -1,10 +1,10 @@
 import SwiftUI
 
-/// Nocturne — a free, open-source night-setup music experience for macOS.
+/// Lyra — a free, open-source night-setup music experience for macOS.
 /// The app lives in the menu bar; the night-mode window is shown on demand
 /// (menu bar, keyboard shortcut, or automatically when music starts playing).
 @main
-struct NocturneApp: App {
+struct LyraApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 
     var body: some Scene {
