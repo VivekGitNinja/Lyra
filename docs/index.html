@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lyra — The best night setup.</title>
+<meta name="description" content="Lyra is a free, open-source macOS night-setup music experience: a big clock, a radial audio visualizer, constellation lyrics and a now-playing widget, glowing softly around your screen.">
+<meta property="og:title" content="Lyra — The best night setup.">
+<meta property="og:description" content="A free, open-source macOS night-setup music experience. Big clock, radial visualizer, constellation lyrics, now-playing widget.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#top">Lyra</a>
+  <nav>
+    <a href="#features">Features</a>
+    <a href="#demo">Demo</a>
+    <a href="#install">Install</a>
+    <a class="github-link" href="https://github.com/VivekGitNinja/Lyra">GitHub</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <canvas id="stars" aria-hidden="true"></canvas>
+    <div class="hero-inner">
+      <p class="eyebrow">Free &middot; Open source &middot; macOS</p>
+      <h1>Lyra</h1>
+      <p class="tagline">The best night setup.</p>
+      <p class="lede">A night-mode music experience for your Mac. A big clock, a visualizer that
+        breathes with the song, lyrics written across the screen like a constellation,
+        and the track you&rsquo;re playing &mdash; all glowing softly at the edges of the dark.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="#install">Get Lyra free</a>
+        <a class="btn" href="#demo">Watch it work</a>
+      </div>
+      <p class="fine">macOS 14+ &middot; Apple silicon recommended &middot; MIT licensed</p>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <h2>Everything the night needs</h2>
+    <p class="section-lede">Lyra turns an idle Mac into a quiet stage for the music that&rsquo;s playing.</p>
+    <div class="grid">
+      <article>
+        <h3>Big clock</h3>
+        <p>The time, large and thin, with the date above it &mdash; the way a night screen should read at 2&nbsp;a.m.</p>
+      </article>
+      <article>
+        <h3>Radial visualizer</h3>
+        <p>Ninety thin bars radiate in an arc around a circle, driven by the real audio spectrum. On every beat, the whole ring pulses.</p>
+      </article>
+      <article>
+        <h3>Constellation lyrics</h3>
+        <p>Each word is a star, joined to the next by a thin line. The word being sung glows large and bright while the rest of the line waits in the dark.</p>
+      </article>
+      <article>
+        <h3>Now-playing widget</h3>
+        <p>A small glass card with the artwork, track and artist, a seekable progress bar, and previous, play/pause and next controls.</p>
+      </article>
+      <article>
+        <h3>Edge glow</h3>
+        <p>A soft white glow hugs the inside edges of the screen. With two colours, the outer layers take their tint from the album art.</p>
+      </article>
+      <article>
+        <h3>Spotify &amp; Apple Music</h3>
+        <p>Lyra reads what&rsquo;s playing in Spotify or Apple Music and controls it from the widget. Lyrics come from the free LRCLIB database.</p>
+      </article>
+      <article>
+        <h3>Menu bar &amp; shortcut</h3>
+        <p>Lyra lives in the menu bar. Press <kbd>&#8963;&#8984;N</kbd> anywhere to show or hide night mode, or pick it from the menu.</p>
+      </article>
+      <article>
+        <h3>Yours to shape</h3>
+        <p>Toggle the clock, visualizer, lyrics or glow, pick a display, set the glow intensity and animation mode, or launch at login.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="demo" class="section">
+    <h2>Watch it work</h2>
+    <p class="section-lede">Thirty-two seconds inside night mode, playing &ldquo;All The Stars&rdquo; by Kendrick Lamar.</p>
+    <video controls autoplay muted loop playsinline preload="metadata" poster="">
+      <source src="Lyra-demo.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <p class="fine">The clock ticks, the visualizer moves with the music, the lyrics advance word by word, and the progress bar fills.</p>
+  </section>
+
+  <section id="install" class="section">
+    <h2>Install</h2>
+    <p class="section-lede">Build it from source with Xcode &mdash; it takes a minute.</p>
+    <ol class="steps">
+      <li>
+        <h3>1. Clone the repo</h3>
+        <pre><code>git clone https://github.com/VivekGitNinja/Lyra.git
+cd Lyra</code></pre>
+      </li>
+      <li>
+        <h3>2. Open in Xcode</h3>
+        <pre><code>open Lyra.xcodeproj</code></pre>
+        <p>Requires macOS 14+, Xcode 15+. Apple silicon recommended.</p>
+      </li>
+      <li>
+        <h3>3. Run it</h3>
+        <p>Select the <strong>Lyra</strong> scheme, destination <strong>My Mac</strong>, and press
+          <kbd>&#8984;R</kbd>. Allow the Automation prompt for Spotify / Apple Music, play a song,
+          and press <kbd>&#8963;&#8984;N</kbd> for night mode.</p>
+      </li>
+    </ol>
+    <div class="note">
+      <p><strong>First launch:</strong> Lyra is unsigned, so macOS will block it the first time.
+        Right-click the app and choose <strong>Open</strong>, or go to
+        System Settings &rarr; Privacy &amp; Security and click <strong>Open Anyway</strong>.</p>
+    </div>
+  </section>
+
+  <section class="section cta">
+    <h2>Free, forever.</h2>
+    <p class="section-lede">Lyra is open source under the MIT license. No account, no subscription, no tracking.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="https://github.com/VivekGitNinja/Lyra">View on GitHub</a>
+      <a class="btn" href="https://github.com/VivekGitNinja/Lyra/blob/main/LICENSE">MIT License</a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Lyra &mdash; a free, open-source night-setup music experience for macOS.</p>
+  <p><a href="https://github.com/VivekGitNinja/Lyra">GitHub</a> &middot; <a href="https://github.com/VivekGitNinja/Lyra/blob/main/LICENSE">MIT License</a> &middot; <span id="year"></span></p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
