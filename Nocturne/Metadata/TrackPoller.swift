@@ -1,0 +1,84 @@
+import AppKit
+import Foundation
+
+/// Polls Spotify / Apple Music once a second and publishes the current
+/// track, playback state, position, artwork and synced lyrics.
+///
+/// AppleScript calls run on a background queue; all @Published updates are
+/// dispatched to the main queue.
+final class TrackPoller: ObservableObject {
+
+    @Published var track: Track?
+    @Published var isPlaying = false
+    @Published var position: Double = 0
+    @Published var artwork: NSImage?
+    /// Dominant colours of the current artwork (for the constellation halo).
+    @Published var dominantColors: [NSColor] = []
+
+    let lyrics = LyricsStore()
+
+    private let bridge = MediaPlayerBridge.shared
+    private var timer: DispatchSourceTimer?
+
+    func start() {
+        guard timer == nil else { return }
+        let timer = DispatchSource.makeTimerSource(queue: DispatchQueue.global(qos: .userInitiated))
+        timer.schedule(deadline: .now(), repeating: 1.0)
+        timer.setEventHandler { [weak self] in self?.poll() }
+        timer.resume()
+        self.timer = timer
+    }
+
+    func stop() {
+        timer?.cancel()
+        timer = nil
+    }
+
+    private func poll() {
+        guard let track = bridge.currentTrack() else {
+            DispatchQueue.main.async { [weak self] in
+                guard let self = self else { return }
+                self.track = nil
+                self.isPlaying = false
+                self.position = 0
+                self.artwork = nil
+                self.dominantColors = []
+                self.lyrics.clear()
+            }
+            return
+        }
+        let state = bridge.playbackState()
+        DispatchQueue.main.async { [weak self] in
+            guard let self = self else { return }
+            let changed = self.track?.identity != track.identity
+            self.track = track
+            self.isPlaying = state.isPlaying
+            self.position = state.position
+            if changed {
+                self.lyrics.load(for: track)
+                self.loadArtwork(for: track)
+            }
+            self.lyrics.update(position: state.position)
+        }
+    }
+
+    private func loadArtwork(for track: Track) {
+        artwork = nil
+        dominantColors = []
+        if let data = track.artworkData, let image = NSImage(data: data) {
+            artwork = image
+            dominantColors = DominantColorExtractor.dominantColors(from: image, count: 2)
+            return
+        }
+        guard let url = track.artworkURL else { return }
+        Task {
+            guard let (data, _) = try? await URLSession.shared.data(from: url),
+                  let image = NSImage(data: data) else { return }
+            let colors = DominantColorExtractor.dominantColors(from: image, count: 2)
+            await MainActor.run {
+                self.artwork = image
+                self.dominantColors = colors
+            }
+        }
+    }
+}

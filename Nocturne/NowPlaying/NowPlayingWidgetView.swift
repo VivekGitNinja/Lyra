@@ -1,0 +1,137 @@
+import SwiftUI
+
+/// The small rounded glass card at the bottom of the night-mode window:
+/// artwork thumbnail, track title, artist, a seekable progress bar with
+/// elapsed / remaining time, and prev / play-pause / next buttons.
+struct NowPlayingWidgetView: View {
+
+    @ObservedObject var trackPoller: TrackPoller
+
+    @State private var dragFraction: Double?
+
+    var body: some View {
+        let track = trackPoller.track ?? .placeholder
+        VStack(spacing: 10) {
+            HStack(spacing: 12) {
+                if let artwork = trackPoller.artwork {
+                    Image(nsImage: artwork)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: 44, height: 44)
+                        .cornerRadius(8)
+                } else {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 8)
+                            .fill(Color.white.opacity(0.12))
+                        Image(systemName: "music.note")
+                            .foregroundColor(.white.opacity(0.7))
+                    }
+                    .frame(width: 44, height: 44)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(track.title)
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundColor(.white)
+                        .lineLimit(1)
+                    Text(track.artist)
+                        .font(.system(size: 13, weight: .regular, design: .rounded))
+                        .foregroundColor(.white.opacity(0.6))
+                        .lineLimit(1)
+                }
+                Spacer()
+            }
+
+            // Progress bar (drag to seek) + elapsed / remaining time.
+            VStack(spacing: 4) {
+                SeekBar(
+                    fraction: progressFraction,
+                    onSeek: { fraction in
+                        MediaPlayerBridge.shared.seek(to: fraction * track.duration)
+                    }
+                )
+                .frame(height: 12)
+                HStack {
+                    Text(formatTime(currentPosition))
+                    Spacer()
+                    Text("-" + formatTime(remainingTime))
+                }
+                .font(.system(size: 11, weight: .regular, design: .rounded))
+                .foregroundColor(.white.opacity(0.55))
+            }
+
+            // Playback controls.
+            HStack(spacing: 28) {
+                Button(action: { MediaPlayerBridge.shared.previous() }) {
+                    Image(systemName: "backward.fill")
+                        .font(.system(size: 18))
+                        .foregroundColor(.white)
+                }
+                .buttonStyle(.plain)
+                Button(action: { MediaPlayerBridge.shared.playPause() }) {
+                    Image(systemName: trackPoller.isPlaying ? "pause.fill" : "play.fill")
+                        .font(.system(size: 22))
+                        .foregroundColor(.white)
+                }
+                .buttonStyle(.plain)
+                Button(action: { MediaPlayerBridge.shared.next() }) {
+                    Image(systemName: "forward.fill")
+                        .font(.system(size: 18))
+                        .foregroundColor(.white)
+                }
+                .buttonStyle(.plain)
+            }
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 14)
+        .frame(width: 380)
+        .background(.ultraThinMaterial)
+        .cornerRadius(20)
+        .shadow(color: .black.opacity(0.5), radius: 20, x: 0, y: 8)
+    }
+
+    private var progressFraction: Double {
+        let track = trackPoller.track
+        guard let duration = track?.duration, duration > 0 else { return 0 }
+        return min(1, max(0, trackPoller.position / duration))
+    }
+
+    private var currentPosition: Double { trackPoller.position }
+
+    private var remainingTime: Double {
+        let duration = trackPoller.track?.duration ?? 0
+        return max(0, duration - trackPoller.position)
+    }
+
+    private func formatTime(_ seconds: Double) -> String {
+        guard seconds.isFinite, seconds >= 0 else { return "0:00" }
+        let total = Int(seconds)
+        return "\(total / 60):\(String(format: "%02d", total % 60))"
+    }
+}
+
+/// A slim progress track; dragging anywhere on it seeks the track.
+private struct SeekBar: View {
+    let fraction: Double
+    let onSeek: (Double) -> Void
+
+    var body: some View {
+        GeometryReader { geometry in
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(Color.white.opacity(0.18))
+                RoundedRectangle(cornerRadius: 3)
+                    .fill(Color.white.opacity(0.9))
+                    .frame(width: max(0, geometry.size.width * fraction))
+            }
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 0)
+                    .onEnded { value in
+                        let fraction = min(1, max(0, value.location.x / geometry.size.width))
+                        onSeek(fraction)
+                    }
+            )
+        }
+    }
+}

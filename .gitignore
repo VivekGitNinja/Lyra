@@ -1,0 +1,27 @@
+# Xcode
+build/
+*.xcodeproj/xcuserdata/
+*.xcodeproj/project.xcworkspace/
+DerivedData/
+*.moved-aside
+*.xcuserstate
+*.xcscmblueprint
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Generated
+*.app
+*.dmg
+
+# Local build tooling (not part of the app)
+gen_icon.py
+gen_pbxproj.py
+validate.py
