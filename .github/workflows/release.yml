@@ -51,7 +51,12 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: macos
-          path: dist/*
+          # Explicit files only: dist/dmg contains an /Applications symlink
+          # that artifact upload would otherwise follow and hang on.
+          path: |
+            dist/Lyra-macOS.dmg
+            dist/Lyra-macOS.zip
+            dist/SHA256SUMS-macOS.txt
 
   windows:
     name: Windows release build
