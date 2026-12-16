@@ -5,12 +5,21 @@ import XCTest
 final class ColorAndGeometryTests: XCTestCase {
 
     private func solidImage(red: CGFloat, green: CGFloat, blue: CGFloat) -> NSImage {
-        let size = NSSize(width: 64, height: 64)
-        let image = NSImage(size: size)
-        image.lockFocus()
-        NSColor(calibratedRed: red, green: green, blue: blue, alpha: 1).setFill()
-        NSRect(origin: .zero, size: size).fill()
-        image.unlockFocus()
+        // Build the bitmap directly in sRGB so the test is not at the mercy
+        // of calibrated-RGB -> sRGB conversion in the drawing context.
+        let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: 64, pixelsHigh: 64,
+            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false,
+            colorSpaceName: .calibratedRGB, bytesPerRow: 0, bitsPerPixel: 0
+        )!
+        let color = NSColor(srgbRed: red, green: green, blue: blue, alpha: 1)
+        for x in 0 ..< 64 {
+            for y in 0 ..< 64 {
+                rep.setColor(color, atX: x, y: y)
+            }
+        }
+        let image = NSImage(size: NSSize(width: 64, height: 64))
+        image.addRepresentation(rep)
         return image
     }
 
@@ -19,7 +28,7 @@ final class ColorAndGeometryTests: XCTestCase {
         let colors = DominantColorExtractor.dominantColors(from: image, count: 2)
         XCTAssertFalse(colors.isEmpty)
         var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
-        colors[0].getRed(&r, green: &g, blue: &b, alpha: &a)
+        (colors[0].usingColorSpace(.sRGB) ?? colors[0]).getRed(&r, green: &g, blue: &b, alpha: &a)
         XCTAssertEqual(r, 0.85, accuracy: 0.08)
         XCTAssertEqual(g, 0.2, accuracy: 0.08)
         XCTAssertEqual(b, 0.25, accuracy: 0.08)
