@@ -13,6 +13,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var audioMonitor = AudioLevelMonitor()
     private var trackPoller = TrackPoller()
     private var settings = SettingsStore.shared
+    private var sleepTimer = SleepTimerManager()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Dock visibility follows the setting (default: menu-bar only).
@@ -26,15 +27,47 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         nightModeController = NightModeWindowController(
             trackPoller: trackPoller,
             audioMonitor: audioMonitor,
-            settings: settings
+            settings: settings,
+            sleepTimer: sleepTimer
         )
 
         // Menu-bar icon + menu.
-        menuBarController = MenuBarController(nightMode: nightModeController)
+        menuBarController = MenuBarController(
+            nightMode: nightModeController,
+            trackPoller: trackPoller,
+            settings: settings,
+            sleepTimer: sleepTimer
+        )
 
-        // Global shortcut: Control + Command + N toggles night mode.
-        hotKeyManager.onHotKey = { [weak self] in
-            self?.nightModeController.toggle()
+        // Sleep timer: fade the night window out (and pause the music
+        // when that setting is on).
+        sleepTimer.onFire = { [weak self] in
+            guard let self = self else { return }
+            self.nightModeController.hide()
+            if self.settings.sleepPauseMusic, self.trackPoller.isPlaying {
+                DispatchQueue.global(qos: .userInitiated).async {
+                    MediaPlayerBridge.shared.playPause()
+                }
+            }
+        }
+
+        // Global shortcuts (⌃⌘N, ⌃⌘Space, ⌃⌘←/→, ⌃⌘V, ⌃⌘G).
+        hotKeyManager.onAction = { [weak self] action in
+            guard let self = self else { return }
+            switch action {
+            case .toggleNightMode:
+                self.nightModeController.toggle()
+            case .playPause:
+                DispatchQueue.global(qos: .userInitiated).async { MediaPlayerBridge.shared.playPause() }
+            case .previousTrack:
+                DispatchQueue.global(qos: .userInitiated).async { MediaPlayerBridge.shared.previous() }
+            case .nextTrack:
+                DispatchQueue.global(qos: .userInitiated).async { MediaPlayerBridge.shared.next() }
+            case .cycleVisualizer:
+                self.settings.cycleVisualizer()
+            case .cycleGlow:
+                self.settings.cycleGlowEffect()
+            }
         }
         hotKeyManager.register()
 
@@ -53,6 +86,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationWillTerminate(_ notification: Notification) {
         hotKeyManager.unregister()
+        sleepTimer.cancel()
         audioMonitor.stop()
         trackPoller.stop()
     }

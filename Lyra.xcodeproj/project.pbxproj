@@ -43,6 +43,12 @@
 		C4AE706C5E0497B1BC20663C = {isa = PBXBuildFile; fileRef = 8CD67AA1C20F3AB32392C985; };
 		E4B0D903F1DAF9A2066379CD = {isa = PBXBuildFile; fileRef = F59E579BE3270D94030DD90C; };
 		A2B94AC8B5FA3924B821A7B1 = {isa = PBXBuildFile; fileRef = 52FA34AD179A34AB8A29BE40; };
+		267F604744066AEE51FDDC69 = {isa = PBXBuildFile; fileRef = 048E920F4014A1DA549CD532; };
+		87E8C5C2FD01B0CAFF8CCB2F = {isa = PBXBuildFile; fileRef = 6460A761597E90557F1C12BA; };
+		BBF17772C88238173649BE12 = {isa = PBXBuildFile; fileRef = FA0C3BB9315880446E7EB2EE; };
+		AE2B3AB3C405935AE1BFE50A = {isa = PBXBuildFile; fileRef = 5B2D9E1113FDF67FE1F5EF50; };
+		5D245576535163A4E6AF6B07 = {isa = PBXBuildFile; fileRef = 9822805B0786D95919FDC69F; };
+		96D4FEEAB92A890ECA33AF4E = {isa = PBXBuildFile; fileRef = 1B23C6EC2D634C9BCBDFD12E; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -84,7 +90,23 @@
 		8CD67AA1C20F3AB32392C985 = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AVFoundation.framework; path = System/Library/Frameworks/AVFoundation.framework; sourceTree = SDKROOT; };
 		F59E579BE3270D94030DD90C = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = ServiceManagement.framework; path = System/Library/Frameworks/ServiceManagement.framework; sourceTree = SDKROOT; };
 		52FA34AD179A34AB8A29BE40 = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Carbon.framework; path = System/Library/Frameworks/Carbon.framework; sourceTree = SDKROOT; };
+		048E920F4014A1DA549CD532 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SleepTimerManager.swift; sourceTree = "<group>"; };
+		6460A761597E90557F1C12BA = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UpdateChecker.swift; sourceTree = "<group>"; };
+		FA0C3BB9315880446E7EB2EE = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricsParserTests.swift; sourceTree = "<group>"; };
+		5B2D9E1113FDF67FE1F5EF50 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEngineTests.swift; sourceTree = "<group>"; };
+		9822805B0786D95919FDC69F = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsAndUpdateTests.swift; sourceTree = "<group>"; };
+		1B23C6EC2D634C9BCBDFD12E = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorAndGeometryTests.swift; sourceTree = "<group>"; };
+		B8C832E5A7052B32AA323F9A = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LyraTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+
+/* Begin PBXContainerItemProxy section */
+		0E759AE8B2634A0931DC7BCB = {isa = PBXContainerItemProxy; containerPortal = 3B1EC87378BE0AA398D3C6E6; proxyType = 1; remoteGlobalIDString = BE44D2C67E18E6DA3D6E4211; remoteInfo = Lyra; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXTargetDependency section */
+		99FE905F80FEFD4A41570F5D = {isa = PBXTargetDependency; target = BE44D2C67E18E6DA3D6E4211; targetProxy = 0E759AE8B2634A0931DC7BCB; };
+/* End PBXTargetDependency section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		0B0EAC1C67A2F2EB9E6EB6F7 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (
@@ -97,12 +119,15 @@
 			E4B0D903F1DAF9A2066379CD,
 			A2B94AC8B5FA3924B821A7B1,
 		); runOnlyForDeploymentPostprocessing = 0; };
+		9646B22DB60F522EFDB915A6 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (
+		); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		79B44E489AF40921FFE16F99 = {isa = PBXGroup; children = (
 			3818C804251F5527494984EB,
 			ADD65D271D491C09466512B1,
+			6460A761597E90557F1C12BA,
 		); path = App; sourceTree = "<group>"; };
 		0C2B44EEB86D086D1AEFCB1A = {isa = PBXGroup; children = (
 			BEBAA033466F3788A4CC57D3,
@@ -137,6 +162,7 @@
 			4CB8309724FEA1E84D5006A8,
 			1B0DAF60552856DE6B94AAF8,
 			CC6F5029EED12A04F258C25F,
+			048E920F4014A1DA549CD532,
 		); path = Settings; sourceTree = "<group>"; };
 		E775DA728A467CF6891BE15B = {isa = PBXGroup; children = (
 			B89604C48A8773EF4157F5D8,
@@ -160,11 +186,19 @@
 		); path = Lyra; sourceTree = "<group>"; };
 		AE7805B56D1DCAFAA071416F = {isa = PBXGroup; children = (
 			3A5F32E1B39C9991046B34CA,
+			B8C832E5A7052B32AA323F9A,
 		); name = Products; sourceTree = "<group>"; };
 		AA0596BBDB4DCC95D5D4F10C = {isa = PBXGroup; children = (
 			C45635B004678FFC9D50D051,
+			C74E86AA7EFABA39D321399F,
 			AE7805B56D1DCAFAA071416F,
 		); sourceTree = "<group>"; };
+		C74E86AA7EFABA39D321399F = {isa = PBXGroup; children = (
+			FA0C3BB9315880446E7EB2EE,
+			5B2D9E1113FDF67FE1F5EF50,
+			9822805B0786D95919FDC69F,
+			1B23C6EC2D634C9BCBDFD12E,
+		); path = LyraTests; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -175,17 +209,28 @@
 		); buildRules = (
 		); dependencies = (
 		); name = Lyra; productName = Lyra; productReference = 3A5F32E1B39C9991046B34CA; productType = "com.apple.product-type.application"; };
+		103F9BE2302844C19ABF0D13 = {isa = PBXNativeTarget; buildConfigurationList = 4929C69547D6FE9A23DE1D5C; buildPhases = (
+			56ACB86BB4F9401A7B4A775C,
+			9646B22DB60F522EFDB915A6,
+			CA81A3B555E5938967DEFC1B,
+		); buildRules = (
+		); dependencies = (
+			99FE905F80FEFD4A41570F5D,
+		); name = LyraTests; productName = LyraTests; productReference = B8C832E5A7052B32AA323F9A; productType = "com.apple.product-type.bundle.unit-test"; };
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
 		3B1EC87378BE0AA398D3C6E6 = {isa = PBXProject; attributes = {LastUpgradeCheck = 1500; TargetAttributes = {BE44D2C67E18E6DA3D6E4211 = {CreatedOnToolsVersion = 15.0; }; }; }; buildConfigurationList = 9F6B1A7BCFF26D263B843F95; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, Base, ); mainGroup = AA0596BBDB4DCC95D5D4F10C; productRefGroup = AE7805B56D1DCAFAA071416F; projectDirPath = ""; projectRoot = ""; targets = (
 			BE44D2C67E18E6DA3D6E4211,
+			103F9BE2302844C19ABF0D13,
 		); };
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		B04831CC372489EBF0287850 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (
 			EE853ADBC50590C88D8F7BBB,
+		); runOnlyForDeploymentPostprocessing = 0; };
+		CA81A3B555E5938967DEFC1B = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (
 		); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
@@ -218,6 +263,14 @@
 			2937929CF1F513F387B9CABC,
 			DE65C4AFF27CA9213AE07D45,
 			20D0DEF5C8098B4951A9DA89,
+			267F604744066AEE51FDDC69,
+			87E8C5C2FD01B0CAFF8CCB2F,
+		); runOnlyForDeploymentPostprocessing = 0; };
+		56ACB86BB4F9401A7B4A775C = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (
+			BBF17772C88238173649BE12,
+			AE2B3AB3C405935AE1BFE50A,
+			5D245576535163A4E6AF6B07,
+			96D4FEEAB92A890ECA33AF4E,
 		); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
@@ -339,9 +392,10 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = "";
-				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				CODE_SIGN_ENTITLEMENTS = Lyra/Lyra.entitlements;
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				INFOPLIST_FILE = Lyra/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -349,7 +403,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 3.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.vivekverma.lyra;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMBED_LIBRARIES_WITH_INSTALL = YES;
@@ -359,9 +413,10 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 3;
 				DEVELOPMENT_TEAM = "";
-				ENABLE_HARDENED_RUNTIME = NO;
+				ENABLE_HARDENED_RUNTIME = YES;
+				CODE_SIGN_ENTITLEMENTS = Lyra/Lyra.entitlements;
 				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
 				INFOPLIST_FILE = Lyra/Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -369,11 +424,37 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
-				MARKETING_VERSION = 2.0.0;
+				MARKETING_VERSION = 3.0.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.vivekverma.lyra;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_EMBED_LIBRARIES_WITH_INSTALL = YES;
 				SWIFT_VERSION = 5.0;
+			}; name = Release; };
+		C5ACAD39085D40B3797B6455 = {isa = XCBuildConfiguration; buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 3.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vivekverma.lyra.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lyra.app/Contents/MacOS/Lyra";
+			}; name = Debug; };
+		8B5483CE980D02D2572ABBA8 = {isa = XCBuildConfiguration; buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 3.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.vivekverma.lyra.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lyra.app/Contents/MacOS/Lyra";
 			}; name = Release; };
 /* End XCBuildConfiguration section */
 
@@ -385,6 +466,10 @@
 		31107D0D11ECF16E15FA6E65 = {isa = XCConfigurationList; buildConfigurations = (
 			D33AAFE35EDBC07AD2F20989,
 			A4F6FDF00412DAC7A3965672,
+		); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		4929C69547D6FE9A23DE1D5C = {isa = XCConfigurationList; buildConfigurations = (
+			C5ACAD39085D40B3797B6455,
+			8B5483CE980D02D2572ABBA8,
 		); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 	};

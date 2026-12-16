@@ -25,9 +25,17 @@ struct ConstellationLyricsView: View {
             // Estimate each word's width at the small font size so the words
             // do not overlap, then centre the whole line on the canvas.
             let smallFont = Font.system(size: 15, weight: .regular, design: .rounded)
-            let gap: CGFloat = 34
-            let widths = words.map { CGFloat($0.text.count) * 8.5 + 8 }
-            let totalWidth = widths.reduce(0, +) + gap * CGFloat(max(0, words.count - 1))
+            var gap: CGFloat = 34
+            var widths = words.map { CGFloat($0.text.count) * 8.5 + 8 }
+            var totalWidth = widths.reduce(0, +) + gap * CGFloat(max(0, words.count - 1))
+            // Long lines scale down so every star stays on the canvas.
+            let available = max(80, size.width - 32)
+            if totalWidth > available {
+                let scale = available / totalWidth
+                widths = widths.map { $0 * scale }
+                gap *= scale
+                totalWidth = available
+            }
             var x = center.x - totalWidth / 2
             var points: [CGPoint] = []
             for (i, word) in words.enumerated() {

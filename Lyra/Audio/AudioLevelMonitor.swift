@@ -59,8 +59,9 @@ final class AudioLevelMonitor: ObservableObject {
     func appendSamples(_ samples: UnsafePointer<Float>, count: Int) {
         lock.lock()
         ring.append(contentsOf: UnsafeBufferPointer(start: samples, count: count))
-        // Keep only the newest 16k samples.
-        if ring.count > 16384 {
+        // Trim in batches (removeFirst is O(n)); analysis only needs the
+        // newest fftSize samples.
+        if ring.count > 32768 {
             ring.removeFirst(ring.count - 16384)
         }
         lock.unlock()

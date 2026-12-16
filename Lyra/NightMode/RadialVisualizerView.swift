@@ -12,6 +12,9 @@ struct RadialVisualizerView: View {
 
     @ObservedObject var audio: AudioLevelMonitor
     @ObservedObject var settings: SettingsStore
+    var accent: Color = .white
+    var accent2: Color = .white
+    var accent3: Color = .white
 
     private let barCount = 90
     /// Degrees of arc covered by the bars (gap at the bottom).
@@ -47,8 +50,11 @@ struct RadialVisualizerView: View {
                     var path = Path()
                     path.move(to: p1)
                     path.addLine(to: p2)
-                    let alpha = 0.25 + 0.75 * min(1, max(0, level))
-                    context.stroke(path, with: .color(.white.opacity(alpha)), lineWidth: 1.5)
+                    let color = VisualizerPalette.color(
+                        mode: settings.visualizerColorMode, index: i, count: barCount,
+                        level: level, now: now, accent: accent, accent2: accent2, accent3: accent3
+                    )
+                    context.stroke(path, with: .color(color), lineWidth: 1.5)
                 }
 
                 // Faint base circle the bars radiate from.

@@ -33,6 +33,7 @@ final class TrackPoller: ObservableObject {
 
     private let bridge = MediaPlayerBridge.shared
     private var timer: DispatchSourceTimer?
+    private var lyricTimer: DispatchSourceTimer?
 
     func start() {
         guard timer == nil else { return }
@@ -41,11 +42,24 @@ final class TrackPoller: ObservableObject {
         timer.setEventHandler { [weak self] in self?.poll() }
         timer.resume()
         self.timer = timer
+
+        // Word-level lyric highlights need finer updates than the 1 s poll:
+        // a 10 Hz tick advances them from the interpolated position.
+        let lyricTimer = DispatchSource.makeTimerSource(queue: .main)
+        lyricTimer.schedule(deadline: .now(), repeating: 0.1)
+        lyricTimer.setEventHandler { [weak self] in
+            guard let self = self, self.isPlaying else { return }
+            self.lyrics.update(position: self.smoothPosition())
+        }
+        lyricTimer.resume()
+        self.lyricTimer = lyricTimer
     }
 
     func stop() {
         timer?.cancel()
         timer = nil
+        lyricTimer?.cancel()
+        lyricTimer = nil
     }
 
     private func poll() {
@@ -82,15 +96,18 @@ final class TrackPoller: ObservableObject {
         dominantColors = []
         if let data = track.artworkData, let image = NSImage(data: data) {
             artwork = image
-            dominantColors = DominantColorExtractor.dominantColors(from: image, count: 2)
+            dominantColors = DominantColorExtractor.dominantColors(from: image, count: 3)
             return
         }
         guard let url = track.artworkURL else { return }
+        let identity = track.identity
         Task {
             guard let (data, _) = try? await URLSession.shared.data(from: url),
                   let image = NSImage(data: data) else { return }
-            let colors = DominantColorExtractor.dominantColors(from: image, count: 2)
+            let colors = DominantColorExtractor.dominantColors(from: image, count: 3)
             await MainActor.run {
+                // A slow download must not overwrite a newer track's art.
+                guard self.track?.identity == identity else { return }
                 self.artwork = image
                 self.dominantColors = colors
             }

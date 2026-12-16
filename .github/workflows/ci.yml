@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  macos:
+    name: macOS build & test
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app || sudo xcode-select -s /Applications/Xcode.app
+      - name: Build
+        run: |
+          xcodebuild build \
+            -project Lyra.xcodeproj \
+            -scheme Lyra \
+            -configuration Debug \
+            -destination 'platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Test
+        run: |
+          xcodebuild test \
+            -project Lyra.xcodeproj \
+            -scheme Lyra \
+            -destination 'platform=macOS' \
+            CODE_SIGNING_ALLOWED=NO
+
+  windows:
+    name: Windows build & test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Windows project exists
+        id: check
+        shell: pwsh
+        run: |
+          if (Test-Path windows/Lyra.Windows/Lyra.Windows.csproj) { "exists=true" >> $env:GITHUB_OUTPUT } else { "exists=false" >> $env:GITHUB_OUTPUT }
+      - uses: actions/setup-dotnet@v4
+        if: steps.check.outputs.exists == 'true'
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build
+        if: steps.check.outputs.exists == 'true'
+        run: dotnet build windows/Lyra.Windows/Lyra.Windows.csproj -c Release
+      - name: Test
+        if: steps.check.outputs.exists == 'true'
+        run: dotnet test windows/Lyra.Windows.Tests/Lyra.Windows.Tests.csproj -c Release

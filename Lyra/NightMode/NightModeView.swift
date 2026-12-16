@@ -10,6 +10,7 @@ struct NightModeView: View {
     @ObservedObject var trackPoller: TrackPoller
     @ObservedObject var audio: AudioLevelMonitor
     @ObservedObject var settings: SettingsStore
+    @ObservedObject var sleepTimer: SleepTimerManager
 
     @State private var appeared = false
 
@@ -28,8 +29,15 @@ struct NightModeView: View {
 
             VStack(spacing: 0) {
                 if settings.showClock {
-                    ClockView()
+                    ClockView(settings: settings)
                         .padding(.top, 56)
+                }
+
+                if let remaining = sleepTimer.remainingText {
+                    Label("Sleep in \(remaining)", systemImage: "moon.zzz.fill")
+                        .font(.system(size: 13, weight: .medium, design: .rounded))
+                        .foregroundColor(.white.opacity(0.55))
+                        .padding(.top, 10)
                 }
 
                 Spacer(minLength: 20)
@@ -40,8 +48,14 @@ struct NightModeView: View {
                 }
 
                 if settings.showVisualizer {
-                    VisualizerView(audio: audio, settings: settings)
-                        .frame(width: 420, height: 420)
+                    VisualizerView(
+                        audio: audio,
+                        settings: settings,
+                        accent: Color(nsColor: trackPoller.dominantColors.first ?? .white),
+                        accent2: Color(nsColor: trackPoller.dominantColors.dropFirst().first ?? .white),
+                        accent3: Color(nsColor: trackPoller.dominantColors.dropFirst(2).first ?? .white)
+                    )
+                    .frame(width: 420, height: 420)
                 }
 
                 if settings.showLyrics {

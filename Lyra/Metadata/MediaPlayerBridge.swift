@@ -67,6 +67,8 @@ final class MediaPlayerBridge {
     }
 
     func seek(to seconds: Double) {
+        guard seconds.isFinite else { return }
+        let seconds = max(0, seconds)
         guard let source = activeSource() else { return }
         switch source {
         case .spotify:
@@ -77,11 +79,18 @@ final class MediaPlayerBridge {
     }
 
     /// Raw artwork bytes for the current Apple Music track, if available.
-    func appleMusicArtworkData() -> Data? {
+    /// Cached per track identity: artwork is fetched once per track, not
+    /// on every one-second poll.
+    func appleMusicArtworkData(identity: String) -> Data? {
+        if let cached = artworkCache, cached.identity == identity { return cached.data }
         let script = "tell application \"Music\" to return data of artwork 1 of current track"
         guard let descriptor = runAppleScriptDescriptor(script) else { return nil }
-        return descriptor.data as Data?
+        let data = descriptor.data as Data?
+        artworkCache = (identity, data)
+        return data
     }
+
+    private var artworkCache: (identity: String, data: Data?)?
 
     // MARK: - Private
 
@@ -146,13 +155,14 @@ final class MediaPlayerBridge {
         guard let text = runAppleScript(script) else { return nil }
         let parts = text.split(separator: "␞", omittingEmptySubsequences: false).map(String.init)
         guard parts.count == 4 else { return nil }
+        let identity = "\(parts[0]) — \(parts[1]) — \(parts[2])"
         return Track(
             title: parts[0],
             artist: parts[1],
             album: parts[2],
             duration: Double(parts[3]) ?? 0,
             artworkURL: nil,
-            artworkData: appleMusicArtworkData()
+            artworkData: appleMusicArtworkData(identity: identity)
         )
     }
 

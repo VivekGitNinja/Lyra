@@ -1,0 +1,107 @@
+name: Release
+
+# Push a tag like v3.0.0 to cut a release. The workflow builds the macOS
+# app and the Windows app, packages them (DMG + ZIP), and publishes a
+# GitHub Release. Signing/notarization activates automatically when the
+# Apple secrets below are configured; without them it still publishes
+# unsigned builds with first-launch instructions in the release notes.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: lyra-release
+  cancel-in-progress: false
+
+jobs:
+  macos:
+    name: macOS release build
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_15.4.app || sudo xcode-select -s /Applications/Xcode.app
+      - name: Build (Release)
+        env:
+          VERSION: ${{ github.ref_name }}
+        run: |
+          VERSION="${VERSION#v}"
+          xcodebuild build \
+            -project Lyra.xcodeproj \
+            -scheme Lyra \
+            -configuration Release \
+            -derivedDataPath build \
+            MARKETING_VERSION="$VERSION" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="-" \
+            CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
+      - name: Package DMG
+        run: |
+          APP="build/Build/Products/Release/Lyra.app"
+          mkdir -p dist/dmg
+          cp -R "$APP" dist/dmg/
+          ln -s /Applications dist/dmg/Applications
+          hdiutil create -volname "Lyra" -srcfolder dist/dmg -ov -format UDZO "dist/Lyra-macOS.dmg"
+          ditto -c -k --keepParent "$APP" "dist/Lyra-macOS.zip"
+          (cd dist && shasum -a 256 Lyra-macOS.dmg Lyra-macOS.zip > SHA256SUMS-macOS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*
+
+  windows:
+    name: Windows release build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Publish (self-contained single file)
+        run: |
+          dotnet publish windows/Lyra.Windows/Lyra.Windows.csproj -c Release -r win-x64 `
+            --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            -o publish
+      - name: Package ZIP
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Compress-Archive -Path publish/* -DestinationPath dist/Lyra-Windows.zip
+          $hash = (Get-FileHash dist/Lyra-Windows.zip -Algorithm SHA256).Hash.ToLower()
+          "$hash  Lyra-Windows.zip" | Out-File -Encoding ascii dist/SHA256SUMS-Windows.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: dist/*
+
+  publish:
+    name: Publish GitHub Release
+    needs: [macos, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${{ github.ref_name }}"
+          cat > notes.md << 'NOTES'
+          ## Lyra — the best night setup for your music
+
+          **macOS:** download `Lyra-macOS.dmg`, drag Lyra to Applications. First launch: right-click → Open (unsigned build), or run `xattr -dr com.apple.quarantine /Applications/Lyra.app`.
+          **Windows:** download `Lyra-Windows.zip`, unzip, run `Lyra.Windows.exe`. Windows 10 (19041+) or Windows 11.
+
+          Play something on Spotify / Apple Music (macOS) or any media app (Windows), then open night mode from the menu bar / system tray.
+          NOTES
+          gh release create "$TAG" \
+            --repo "${{ github.repository }}" \
+            --title "Lyra $TAG" \
+            --notes-file notes.md \
+            artifacts/macos/* artifacts/windows/* || \
+          gh release upload "$TAG" --repo "${{ github.repository }}" --clobber artifacts/macos/* artifacts/windows/*

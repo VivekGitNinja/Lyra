@@ -15,29 +15,45 @@ enum DominantColorExtractor {
 
         let bytesPerPixel = 4
         let bytesPerRow = resized.bytesPerRow
-        // Bucket key -> (count, r, g, b). Buckets quantize to 32 levels.
-        var buckets: [Int: (count: Int, r: Int, g: Int, b: Int)] = [:]
-        for y in 0 ..< size {
-            for x in 0 ..< size {
-                let offset = y * bytesPerRow + x * bytesPerPixel
-                let r = Int(bytes[offset])
-                let g = Int(bytes[offset + 1])
-                let b = Int(bytes[offset + 2])
-                let a = Int(bytes[offset + 3])
-                guard a > 32 else { continue }
-                let brightness = (r + g + b) / 3
-                guard brightness > 24 && brightness < 250 else { continue }
-                let key = ((r / 32) << 10) | ((g / 32) << 5) | (b / 32)
-                if var bucket = buckets[key] {
-                    bucket.count += 1
-                    buckets[key] = bucket
-                } else {
-                    buckets[key] = (1, r, g, b)
+        // Bucket key -> (count, sumR, sumG, sumB). Buckets quantize to 32
+        // levels; the bucket colour is the average of its pixels.
+        func collect(filterBrightness: Bool) -> [(count: Int, r: Int, g: Int, b: Int)] {
+            var buckets: [Int: (count: Int, sumR: Int, sumG: Int, sumB: Int)] = [:]
+            for y in 0 ..< size {
+                for x in 0 ..< size {
+                    let offset = y * bytesPerRow + x * bytesPerPixel
+                    let r = Int(bytes[offset])
+                    let g = Int(bytes[offset + 1])
+                    let b = Int(bytes[offset + 2])
+                    let a = Int(bytes[offset + 3])
+                    guard a > 32 else { continue }
+                    if filterBrightness {
+                        let brightness = (r + g + b) / 3
+                        guard brightness > 24 && brightness < 250 else { continue }
+                    }
+                    let key = ((r / 32) << 10) | ((g / 32) << 5) | (b / 32)
+                    if var bucket = buckets[key] {
+                        bucket.count += 1
+                        bucket.sumR += r
+                        bucket.sumG += g
+                        bucket.sumB += b
+                        buckets[key] = bucket
+                    } else {
+                        buckets[key] = (1, r, g, b)
+                    }
                 }
+            }
+            return buckets.values.map {
+                (count: $0.count, r: $0.sumR / $0.count, g: $0.sumG / $0.count, b: $0.sumB / $0.count)
             }
         }
 
-        let sorted = buckets.values.sorted { $0.count > $1.count }
+        var collected = collect(filterBrightness: true)
+        // Very dark or very bright artwork can filter out every pixel;
+        // fall back to an unfiltered pass so a tint is always available.
+        if collected.isEmpty { collected = collect(filterBrightness: false) }
+
+        let sorted = collected.sorted { $0.count > $1.count }
         var result: [NSColor] = []
         for bucket in sorted {
             let color = NSColor(

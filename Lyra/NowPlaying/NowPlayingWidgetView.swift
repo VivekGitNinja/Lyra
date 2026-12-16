@@ -46,21 +46,27 @@ struct NowPlayingWidgetView: View {
             }
 
             // Progress bar (drag to seek) + elapsed / remaining time.
-            VStack(spacing: 4) {
-                SeekBar(
-                    fraction: progressFraction,
-                    onSeek: { fraction in
-                        MediaPlayerBridge.shared.seek(to: fraction * track.duration)
+            // A 10 Hz timeline keeps the bar and times moving smoothly
+            // between the poller's one-second updates.
+            TimelineView(.periodic(from: .now, by: 0.1)) { _ in
+                VStack(spacing: 4) {
+                    SeekBar(
+                        fraction: dragFraction ?? progressFraction,
+                        onDrag: { fraction in dragFraction = fraction },
+                        onSeek: { fraction in
+                            dragFraction = nil
+                            MediaPlayerBridge.shared.seek(to: fraction * track.duration)
+                        }
+                    )
+                    .frame(height: 12)
+                    HStack {
+                        Text(formatTime(displayPosition))
+                        Spacer()
+                        Text("-" + formatTime(remainingTime))
                     }
-                )
-                .frame(height: 12)
-                HStack {
-                    Text(formatTime(currentPosition))
-                    Spacer()
-                    Text("-" + formatTime(remainingTime))
+                    .font(.system(size: 11, weight: .regular, design: .rounded))
+                    .foregroundColor(.white.opacity(0.55))
                 }
-                .font(.system(size: 11, weight: .regular, design: .rounded))
-                .foregroundColor(.white.opacity(0.55))
             }
 
             // Playback controls.
@@ -71,18 +77,21 @@ struct NowPlayingWidgetView: View {
                         .foregroundColor(.white)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Previous track")
                 Button(action: { MediaPlayerBridge.shared.playPause() }) {
                     Image(systemName: trackPoller.isPlaying ? "pause.fill" : "play.fill")
                         .font(.system(size: 22))
                         .foregroundColor(.white)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel(trackPoller.isPlaying ? "Pause" : "Play")
                 Button(action: { MediaPlayerBridge.shared.next() }) {
                     Image(systemName: "forward.fill")
                         .font(.system(size: 18))
                         .foregroundColor(.white)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("Next track")
             }
         }
         .padding(.horizontal, 18)
@@ -106,7 +115,13 @@ struct NowPlayingWidgetView: View {
         return min(1, max(0, trackPoller.smoothPosition() / duration))
     }
 
-    private var currentPosition: Double { trackPoller.smoothPosition() }
+    /// Position shown in the time labels (follows the drag while seeking).
+    private var displayPosition: Double {
+        if let dragFraction = dragFraction {
+            return dragFraction * (trackPoller.track?.duration ?? 0)
+        }
+        return trackPoller.smoothPosition()
+    }
 
     private var remainingTime: Double {
         let duration = trackPoller.track?.duration ?? 0
@@ -120,9 +135,11 @@ struct NowPlayingWidgetView: View {
     }
 }
 
-/// A slim progress track; dragging anywhere on it seeks the track.
+/// A slim progress track; dragging anywhere on it seeks the track, with
+/// live feedback while the pointer moves.
 private struct SeekBar: View {
     let fraction: Double
+    let onDrag: (Double) -> Void
     let onSeek: (Double) -> Void
 
     var body: some View {
@@ -133,10 +150,18 @@ private struct SeekBar: View {
                 RoundedRectangle(cornerRadius: 3)
                     .fill(Color.white.opacity(0.9))
                     .frame(width: max(0, geometry.size.width * fraction))
+                // Thumb.
+                Circle()
+                    .fill(Color.white)
+                    .frame(width: 10, height: 10)
+                    .offset(x: max(0, geometry.size.width * fraction) - 5)
             }
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0)
+                    .onChanged { value in
+                        onDrag(min(1, max(0, value.location.x / geometry.size.width)))
+                    }
                     .onEnded { value in
                         let fraction = min(1, max(0, value.location.x / geometry.size.width))
                         onSeek(fraction)

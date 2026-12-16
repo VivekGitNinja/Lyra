@@ -94,6 +94,7 @@ final class LyricsStore: ObservableObject {
         currentLineIndex = 0
         currentWordIndex = 0
         hasLyrics = false
+        let identity = track.identity
         Task {
             guard let lrc = await LRCLIBClient.fetchLyrics(
                 trackName: track.title,
@@ -104,8 +105,11 @@ final class LyricsStore: ObservableObject {
             let parsed = LyricsParser.parse(lrc: lrc)
             guard !parsed.isEmpty else { return }
             await MainActor.run {
+                // Ignore a late response for a track that already changed.
+                guard self.currentTrackIdentity == identity else { return }
                 self.lines = parsed
                 self.hasLyrics = true
+                self.update(position: 0)
             }
         }
     }

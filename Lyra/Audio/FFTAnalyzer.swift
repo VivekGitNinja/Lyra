@@ -11,12 +11,17 @@ final class FFTAnalyzer {
     private let bandCount: Int
     private let setup: FFTSetup
     private let log2n: vDSP_Length
+    /// Hann window, computed once (it never changes for a given FFT size).
+    private let window: [Float]
 
     init(fftSize: Int = 2048, bandCount: Int = 48) {
         self.fftSize = fftSize
         self.bandCount = bandCount
         self.log2n = vDSP_Length(log2(Double(fftSize)))
         self.setup = vDSP_create_fftsetup(log2n, FFTRadix(kFFTRadix2))!
+        var window = [Float](repeating: 0, count: fftSize)
+        vDSP_hann_window(&window, vDSP_Length(fftSize), Int32(vDSP_HANN_NORM))
+        self.window = window
     }
 
     deinit {
@@ -32,8 +37,6 @@ final class FFTAnalyzer {
 
         // Window the frame (Hann) to reduce spectral leakage.
         var windowed = [Float](repeating: 0, count: fftSize)
-        var window = [Float](repeating: 0, count: fftSize)
-        vDSP_hann_window(&window, vDSP_Length(fftSize), Int32(vDSP_HANN_NORM))
         let frame = Array(samples.prefix(fftSize))
         vDSP_vmul(frame, 1, window, 1, &windowed, 1, vDSP_Length(fftSize))
 

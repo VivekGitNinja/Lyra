@@ -1,63 +1,117 @@
-# Lyra 🌙
+# Lyra
 
-A free, open-source **night-setup music experience for macOS** — inspired by the "best night setup" reel (the Needle app). Lyra turns your Mac into a dark, minimal stage for your music: a full-screen night mode with a big clock, album art, a choice of audio visualizers, lyrics in multiple styles, ambience light, and a glass now-playing widget.
+[![CI](https://github.com/VivekGitNinja/Lyra/actions/workflows/ci.yml/badge.svg)](https://github.com/VivekGitNinja/Lyra/actions/workflows/ci.yml)
+[![Release](https://github.com/VivekGitNinja/Lyra/actions/workflows/release.yml/badge.svg)](https://github.com/VivekGitNinja/Lyra/actions/workflows/release.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-> **Lyra is free and open source (MIT).** It is an original implementation written from scratch — no code or assets from the paid Needle app ($11.99) were used.
+**The best night setup for your music — free and open source, for macOS and Windows.**
 
-## What it looks like
+Lyra turns your screen into a dark, minimal stage: a full-screen night mode
+with a big clock, album art, ten audio visualizers, word-by-word lyrics, and
+ambience light that breathes with the beat. Named for the constellation
+Lyra and its brightest star, Vega.
 
-- **Full-screen night mode** — pure black, above all other windows. A large clock at the top (`00:46`, date above it like `Fri 13 Nov`), big album art, a visualizer in the centre, lyrics below, and a small glass now-playing card at the bottom. The whole scene crossfades and slides when the track changes; the window fades in and out.
-- **Visualizers (5 styles)** — Radial (thin white bars radiating in an arc), Bars (bottom spectrum bars), Wave (a flowing waveform), Circle (a full 360° ring of bars), and Particles (floating glowing particles). All driven by real-time system-audio analysis (CoreAudio tap + FFT) and pulsing with the beat in Music Sync mode.
-- **Lyrics (4 styles)** — Constellation (words as stars connected by lines, the sung word large and glowing), Karaoke (words light up as they are sung), Fade (lines crossfade smoothly), and Typewriter (the line types itself out in time with the music). Synced word-by-word lyrics come from the free [LRCLIB](https://lrclib.net) API (no key needed).
-- **Glow & ambience (5 effects)** — Edge Glow (soft white glow on the frame), **Ambience Light** (the whole screen bathed in the album's colours bleeding in from the edges), Beat Glow (the frame pulses with every beat), Gradient Flow (colours flow around the frame), and Rainbow (slow spectrum cycling).
-- **Now-playing widget** — artwork thumbnail, track title, artist, a seekable progress bar (elapsed / remaining time, moving smoothly), and prev / play-pause / next buttons. Works with **Spotify** and **Apple Music**.
-- **Menu-bar app** — a moon icon in the menu bar to show/hide night mode. **⌃⌘N** (Control + Command + N) toggles it from anywhere. Esc closes the night window.
+🌐 **Website + live playground:** https://vivekgitninja.github.io/Lyra/
 
-## Settings
+## Download
 
-- Show/hide the clock, visualizer, lyrics, and album art
-- Visualizer style (Radial / Bars / Wave / Circle / Particles), lyric style (Constellation / Karaoke / Fade / Typewriter)
-- Glow effect (Edge Glow / Ambience Light / Beat Glow / Gradient Flow / Rainbow), glow on/off, glow intensity, gradient colours (1 or 2)
-- Visualizer animation (Default / Music Sync / Idle / None), animation speed (Slow / Normal / Fast)
-- Which display the night mode appears on
-- Show in Dock, launch at login
+Grab the latest build from [GitHub Releases](https://github.com/VivekGitNinja/Lyra/releases/latest):
 
-## Requirements
+- **macOS 14+** — `Lyra-macOS.dmg`. First launch: right-click → Open, or run
+  `xattr -dr com.apple.quarantine /Applications/Lyra.app` (the build is not
+  yet signed with a paid Apple Developer ID).
+- **Windows 10 (19041+) / 11** — `Lyra-Windows.zip`. Unzip and run
+  `Lyra.Windows.exe` (self-contained, nothing else to install).
 
-- A Mac with **macOS 14 or later** (Apple silicon recommended)
-- **Xcode 15 or later** (free from the Mac App Store)
-- Spotify and/or Apple Music for playback (the app reads the current track via AppleScript)
+Every release ships SHA-256 checksums, built automatically by GitHub
+Actions from the tagged source.
 
-## Build & run
+## Features
+
+- **Night mode** — borderless full-screen stage: clock (digital / analog /
+  minimal, optional seconds), album art with dominant-colour shadow, glass
+  now-playing card with drag-to-seek.
+- **10 visualizers** — Radial, Bars (falling peak caps), Wave, Circle,
+  Particles, Mirror Bars, Spectrum Ring, Aurora, Starfield (shooting stars
+  on the beat), VU Arcs — driven by a real 48-band FFT spectrum with
+  spectral-flux beat detection, in Mono / Album / Gradient / Rainbow
+  colour modes.
+- **10 glow effects** — Edge Glow, Ambience Light, Beat Glow, Gradient
+  Flow, Rainbow, Aurora, Starlight, Pulse Rings, Meteor, Fireflies —
+  tinted by your album art's dominant colours.
+- **6 lyric styles** — Constellation (words as stars), Karaoke (the sung
+  word fills with colour), Fade, Typewriter, Bounce, Ticker. Synced
+  lyrics from the free [LRCLIB](https://lrclib.net) API with per-word
+  timing.
+- **Scenes** — Chill, Party, Focus, Sleep: one tap sets visualizer, glow,
+  lyrics, speed and clock together.
+- **Sleep timer** — fade out after 15/30/45/60 minutes, optionally pausing
+  the music.
+- **Playback control** — Spotify & Apple Music on macOS; every media
+  player on Windows (system media session).
+- **Global hotkeys** — toggle night mode, play/pause, skip, cycle
+  visualizer/glow from anywhere.
+- **Privacy** — audio is analysed locally from your output device
+  (CoreAudio tap / WASAPI loopback). No microphone, no recording, no
+  accounts, no tracking.
+
+| Action | macOS | Windows |
+|---|---|---|
+| Toggle night mode | ⌃⌘N | Ctrl+Win+N |
+| Play / pause | ⌃⌘Space | Ctrl+Win+Space |
+| Previous / next | ⌃⌘← / ⌃⌘→ | Ctrl+Win+← / → |
+| Cycle visualizer | ⌃⌘V | Ctrl+Win+V |
+| Cycle glow | ⌃⌘G | Ctrl+Win+G |
+
+## How it works
+
+```
+Music app ──▶ metadata (AppleScript / Windows media session)
+Output device ──▶ audio tap ──▶ FFT (48 bands) ──▶ beat detector ──▶ visualizers + glow
+Track identity ──▶ LRCLIB ──▶ synced lyrics ──▶ word-timed lyric styles
+Artwork ──▶ dominant-colour extraction ──▶ glow tint + album colour mode
+```
+
+- **macOS:** SwiftUI + AppKit menu-bar app. CoreAudio process tap → vDSP
+  FFT → spectral-flux beat detection. Carbon global hotkeys. SMAppService
+  launch-at-login.
+- **Windows:** Avalonia UI (C# / .NET 8) tray app. WASAPI loopback →
+  radix-2 FFT → same beat detection. System Media Transport Controls for
+  now playing and transport.
+
+## Build from source
+
+### macOS (Xcode 15+)
+
+```bash
+git clone https://github.com/VivekGitNinja/Lyra.git
+cd Lyra && open Lyra.xcodeproj   # then ⌘R
+```
+
+Run the tests with ⌘U, or:
+
+```bash
+xcodebuild test -project Lyra.xcodeproj -scheme Lyra -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO
+```
+
+### Windows (.NET 8 SDK)
 
 ```bash
 git clone https://github.com/VivekGitNinja/Lyra.git
 cd Lyra
-open Lyra.xcodeproj
+dotnet run --project windows/Lyra.Windows
+dotnet test windows/Lyra.Windows.Tests
 ```
 
-1. In Xcode, select the **Lyra** scheme and **My Mac** as the destination.
-2. Press **⌘R** to build and run.
-3. On first launch, allow the **Automation** permission prompt for Spotify / Apple Music. Play something — the glow appears.
-4. Click the moon icon in the menu bar (or press **⌃⌘N**) to show night mode. Press **Esc** to hide it.
+## Releases
 
-> **First launch:** this build is not signed with an Apple Developer ID, so macOS will block it the first time. Right-click the app → **Open**, or go to **System Settings → Privacy & Security → Open Anyway**.
-
-## How it works
-
-| Piece | Implementation |
-|---|---|
-| Audio analysis | CoreAudio HAL output-device tap → vDSP FFT (48 log-spaced bands) → spectral-flux beat detection. No microphone access; nothing is recorded. |
-| Lyrics | LRCLIB free API, LRC parsing with word timings interpolated by word length. |
-| Now playing | AppleScript to Spotify / Apple Music (track, artist, album, artwork, position, play/pause/skip/seek). |
-| Visuals | SwiftUI `Canvas` — radial bars, constellation node graph, layered-stroke edge glow. |
-| Hotkey | Carbon `RegisterEventHotKey` (⌃⌘N), no Accessibility permission needed. |
-| Launch at login | `SMAppService` (macOS 13+). |
-
-## Honest note
-
-This code was written and statically validated on a Linux machine, which cannot compile or run macOS apps — **no Xcode build/run test was possible here**. The first real build must happen on a Mac. If Xcode reports an error, please open an issue with the error text and it will be fixed.
+Pushing a `v*` tag builds both apps on GitHub Actions (macOS DMG +
+Windows ZIP + checksums) and publishes a GitHub Release. The macOS build
+signs with a Developer ID and notarizes automatically once the
+`MACOS_CERTIFICATE_BASE64` / `APPLE_TEAM_ID` / notary secrets are
+configured; until then it ships unsigned with first-launch instructions.
 
 ## License
 
-MIT — free to use, modify and share. See [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE). Lyra is an original implementation, not
+affiliated with any commercial app. Lyrics come from the free LRCLIB API.

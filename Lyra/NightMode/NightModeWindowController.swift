@@ -23,13 +23,15 @@ final class NightModeWindowController {
     private let trackPoller: TrackPoller
     private let audioMonitor: AudioLevelMonitor
     private let settings: SettingsStore
+    private let sleepTimer: SleepTimerManager
 
     var isVisible: Bool { window?.isVisible ?? false }
 
-    init(trackPoller: TrackPoller, audioMonitor: AudioLevelMonitor, settings: SettingsStore) {
+    init(trackPoller: TrackPoller, audioMonitor: AudioLevelMonitor, settings: SettingsStore, sleepTimer: SleepTimerManager) {
         self.trackPoller = trackPoller
         self.audioMonitor = audioMonitor
         self.settings = settings
+        self.sleepTimer = sleepTimer
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(hideFromNotification),
@@ -43,7 +45,8 @@ final class NightModeWindowController {
             let hosting = NSHostingController(rootView: NightModeView(
                 trackPoller: trackPoller,
                 audio: audioMonitor,
-                settings: settings
+                settings: settings,
+                sleepTimer: sleepTimer
             ))
             let window = NightModeWindow(contentViewController: hosting)
             window.styleMask = [.borderless]
