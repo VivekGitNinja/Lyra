@@ -135,7 +135,7 @@ video.demo{width:100%;border-radius:18px;border:1px solid var(--line2);box-shado
     <h1>The best <em>night setup</em><br>for your music</h1>
     <p class="lead">Lyra turns your screen into a dark, minimal stage: a full-screen night mode with a big clock, album art, ten audio visualizers, word-by-word lyrics, and ambience light that breathes with the beat.</p>
     <div class="hero-cta">
-      <a class="btn primary" href="https://github.com/VivekGitNinja/Lyra/releases/latest">Download for macOS</a>
+      <a class="btn primary" href="#download">Install on macOS — one line</a>
       <a class="btn gold" href="https://github.com/VivekGitNinja/Lyra/releases/latest">Download for Windows</a>
       <a class="btn" href="#playground">Try the live playground</a>
     </div>
@@ -258,8 +258,10 @@ video.demo{width:100%;border-radius:18px;border:1px solid var(--line2);box-shado
       <div class="dlcard">
         <h3>macOS</h3>
         <p>macOS 14 Sonoma or later · Apple silicon &amp; Intel<br>Menu-bar app · Spotify &amp; Apple Music</p>
-        <a class="btn primary" href="https://github.com/VivekGitNinja/Lyra/releases/latest">Download Lyra for macOS</a>
-        <p style="margin-top:14px;font-size:12.5px">First launch: right-click → Open, or run<br><code class="inline">xattr -dr com.apple.quarantine /Applications/Lyra.app</code></p>
+        <p style="margin-bottom:10px;font-size:13.5px"><b style="color:var(--ink)">Easiest install</b> — paste this in Terminal. It installs and opens Lyra with no warnings:</p>
+        <pre style="text-align:left;margin-bottom:14px">curl -fsSL https://raw.githubusercontent.com/VivekGitNinja/Lyra/main/scripts/install.sh | bash</pre>
+        <a class="btn" href="https://github.com/VivekGitNinja/Lyra/releases/latest">Or download the DMG</a>
+        <p style="margin-top:14px;font-size:12.5px;text-align:left">DMG first launch: drag Lyra to Applications and open it once. If macOS blocks it, click Done, then go to <b style="color:var(--ink)">System Settings → Privacy &amp; Security → Open Anyway</b> (macOS 15/26+; on macOS 14, right-click → Open). Terminal alternative:<br><code class="inline">xattr -dr com.apple.quarantine /Applications/Lyra.app</code></p>
       </div>
       <div class="dlcard">
         <h3>Windows</h3>
@@ -289,7 +291,7 @@ dotnet run --project windows/Lyra.Windows</pre>
     <details><summary>Is Lyra really free?</summary><p>Yes — MIT licensed, no accounts, no tracking, no ads. It is an original implementation inspired by the night-setup idea, not affiliated with any paid app.</p></details>
     <details><summary>How does it hear the music without a microphone?</summary><p>On macOS it taps the CoreAudio output device (the sound already going to your speakers) and analyses it locally — nothing is recorded or stored. On Windows it uses WASAPI loopback the same way. No microphone permission is needed.</p></details>
     <details><summary>Where do lyrics come from?</summary><p>The free LRCLIB API (no key needed). Lyra matches by track, artist, album and duration, with a search fallback, then interpolates word timings so highlights move word by word.</p></details>
-    <details><summary>Why does macOS warn me on first launch?</summary><p>Lyra is not yet signed with a paid Apple Developer ID, so Gatekeeper asks once. Right-click the app → Open, or clear the quarantine flag with the command in the download section. The release pipeline signs and notarizes automatically once a Developer ID is configured.</p></details>
+    <details><summary>Why does macOS warn me on first launch?</summary><p>Browser downloads get a quarantine flag, and Gatekeeper asks once about apps without a paid Apple Developer ID signature. The one-line installer in the download section avoids this entirely (curl downloads carry no quarantine flag). If you use the DMG instead: open Lyra once, click Done, then go to System Settings → Privacy &amp; Security → Open Anyway (macOS 15/26+; on macOS 14, right-click → Open), or run <code class="inline">xattr -dr com.apple.quarantine /Applications/Lyra.app</code>. After that, Lyra opens normally forever.</p></details>
     <details><summary>Which players work?</summary><p>macOS: Spotify and Apple Music (full control: play/pause/skip/seek + artwork). Windows: any app that publishes a media session — Spotify, Apple Music, browsers, VLC and more.</p></details>
   </section>
 

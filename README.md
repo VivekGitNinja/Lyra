@@ -15,16 +15,38 @@ Lyra and its brightest star, Vega.
 
 ## Download
 
-Grab the latest build from [GitHub Releases](https://github.com/VivekGitNinja/Lyra/releases/latest):
+### macOS 14+ — easiest install (recommended)
 
-- **macOS 14+** — `Lyra-macOS.dmg`. First launch: right-click → Open, or run
-  `xattr -dr com.apple.quarantine /Applications/Lyra.app` (the build is not
-  yet signed with a paid Apple Developer ID).
-- **Windows 10 (19041+) / 11** — `Lyra-Windows.zip`. Unzip and run
-  `Lyra.Windows.exe` (self-contained, nothing else to install).
+Open Terminal and paste this one line. It downloads Lyra, installs it to
+Applications, and opens it — no Gatekeeper warning:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/VivekGitNinja/Lyra/main/scripts/install.sh | bash
+```
+
+Downloads made with curl do not carry the quarantine flag browsers add,
+so macOS does not block the app. To pin a version:
+`LYRA_VERSION=v3.0.1 bash install.sh` (see `scripts/install.sh`).
+
+### macOS — DMG install
+
+1. Download `Lyra-macOS.dmg` from [GitHub Releases](https://github.com/VivekGitNinja/Lyra/releases/latest), open it, and drag Lyra to Applications.
+2. Open Lyra once. If macOS says it could not verify the app, click **Done** (not Move to Bin).
+3. **macOS 15 (Sequoia) / 26 and later:** open **System Settings → Privacy & Security**, scroll to Security, click **Open Anyway** next to Lyra, and confirm. Lyra opens and never asks again.
+   **macOS 14 (Sonoma):** right-click (Control-click) Lyra.app → Open → Open.
+4. Terminal alternative (any macOS version):
+   `xattr -dr com.apple.quarantine /Applications/Lyra.app` — then open Lyra.
+
+The DMG also contains a "First Launch — Read Me.txt" with these steps.
+
+### Windows 10 (19041+) / 11
+
+Download `Lyra-Windows.zip` from [GitHub Releases](https://github.com/VivekGitNinja/Lyra/releases/latest), unzip, and run `Lyra.Windows.exe` (self-contained, nothing else to install).
 
 Every release ships SHA-256 checksums, built automatically by GitHub
-Actions from the tagged source.
+Actions from the tagged source. An optional paid upgrade for silent
+DMG installs is documented in [docs/NOTARIZATION.md](docs/NOTARIZATION.md);
+the free routes above are complete without it.
 
 ## Features
 
@@ -106,10 +128,13 @@ dotnet test windows/Lyra.Windows.Tests
 ## Releases
 
 Pushing a `v*` tag builds both apps on GitHub Actions (macOS DMG +
-Windows ZIP + checksums) and publishes a GitHub Release. The macOS build
-signs with a Developer ID and notarizes automatically once the
-`MACOS_CERTIFICATE_BASE64` / `APPLE_TEAM_ID` / notary secrets are
-configured; until then it ships unsigned with first-launch instructions.
+Windows ZIP + checksums) and publishes a GitHub Release. The macOS
+pipeline is ready to sign with a Developer ID and notarize: if the
+`MACOS_CERTIFICATE_BASE64` / `APPLE_TEAM_ID` / notary secrets are ever
+configured it signs, notarizes, staples and verifies with `spctl`;
+without them it ships a correctly ad-hoc signed universal build and the
+release notes lead with the curl installer above. See
+[docs/NOTARIZATION.md](docs/NOTARIZATION.md) for the optional setup.
 
 ## License
 

@@ -132,7 +132,10 @@ enum LyraScene: String, CaseIterable, Identifiable {
 final class SettingsStore: ObservableObject {
 
     static let shared = SettingsStore()
-    static let version = "3.0.0"
+    /// Running app version, read from the bundle so it always matches
+    /// the released build (MARKETING_VERSION via CFBundleShortVersionString).
+    static let version: String =
+        (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "0.0.0"
 
     private let defaults = UserDefaults.standard
 

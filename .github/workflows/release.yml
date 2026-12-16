@@ -1,10 +1,21 @@
 name: Release
 
-# Push a tag like v3.0.0 to cut a release. The workflow builds the macOS
-# app and the Windows app, packages them (DMG + ZIP), and publishes a
-# GitHub Release. Signing/notarization activates automatically when the
-# Apple secrets below are configured; without them it still publishes
-# unsigned builds with first-launch instructions in the release notes.
+# Push a tag like v3.0.1 to cut a release. Builds the macOS app and the
+# Windows app, packages them (DMG + ZIP), and publishes a GitHub Release.
+#
+# macOS signing: if the Developer ID secrets listed below are configured,
+# the macOS job signs with Developer ID, notarizes, staples, and verifies
+# with spctl (failing the job if verification fails). If the secrets are
+# absent, it ships a correctly ad-hoc signed universal build and the
+# release notes lead with the free curl installer (curl downloads carry
+# no quarantine flag, so first launch is warning-free) plus the manual
+# DMG steps. See docs/NOTARIZATION.md for the optional paid upgrade.
+#
+# Secrets for the signed path:
+#   MACOS_CERTIFICATE_BASE64, MACOS_CERTIFICATE_PASSWORD, APPLE_TEAM_ID
+#   + one notarization set:
+#     APPLE_API_KEY_BASE64, APPLE_API_KEY_ID, APPLE_API_ISSUER_ID (preferred)
+#     or APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD
 on:
   push:
     tags: ['v*']
@@ -21,11 +32,84 @@ jobs:
   macos:
     name: macOS release build
     runs-on: macos-latest
+    outputs:
+      signed: ${{ steps.signing.outputs.signed }}
     steps:
       - uses: actions/checkout@v4
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_15.4.app || sudo xcode-select -s /Applications/Xcode.app
-      - name: Build (Release)
+
+      - name: Detect signing secrets
+        id: signing
+        env:
+          CERT: ${{ secrets.MACOS_CERTIFICATE_BASE64 }}
+          CERT_PW: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          API_KEY: ${{ secrets.APPLE_API_KEY_BASE64 }}
+          API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          API_ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          APPLE_ID_SECRET: ${{ secrets.APPLE_ID }}
+          APPLE_PW: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+        run: |
+          SIGNED=false
+          NOTARY_METHOD=none
+          if [ -n "$CERT" ] && [ -n "$CERT_PW" ] && [ -n "$TEAM" ]; then
+            if [ -n "$API_KEY" ] && [ -n "$API_KEY_ID" ] && [ -n "$API_ISSUER" ]; then
+              SIGNED=true; NOTARY_METHOD=api
+            elif [ -n "$APPLE_ID_SECRET" ] && [ -n "$APPLE_PW" ]; then
+              SIGNED=true; NOTARY_METHOD=appleid
+            fi
+          fi
+          echo "signed=$SIGNED" >> "$GITHUB_OUTPUT"
+          echo "notary_method=$NOTARY_METHOD" >> "$GITHUB_OUTPUT"
+          if [ "$SIGNED" = "true" ]; then
+            echo "Developer ID signing + notarization: ENABLED ($NOTARY_METHOD)"
+          else
+            echo "Developer ID secrets not configured: building ad-hoc signed (free route). Release notes will lead with the curl installer."
+          fi
+
+      - name: Import Developer ID certificate
+        if: steps.signing.outputs.signed == 'true'
+        env:
+          CERT_B64: ${{ secrets.MACOS_CERTIFICATE_BASE64 }}
+          CERT_PW: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          KEYCHAIN_PATH="$RUNNER_TEMP/lyra-signing.keychain-db"
+          KEYCHAIN_PW="$(uuidgen)"
+          echo "$CERT_B64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PW" "$KEYCHAIN_PATH"
+          security import "$RUNNER_TEMP/cert.p12" -P "$CERT_PW" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          security list-keychain -d user -s "$KEYCHAIN_PATH" login.keychain-db
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PW" "$KEYCHAIN_PATH"
+          rm -f "$RUNNER_TEMP/cert.p12"
+          echo "LYRA_KEYCHAIN=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH"
+
+      - name: Build signed (Developer ID)
+        if: steps.signing.outputs.signed == 'true'
+        env:
+          VERSION: ${{ github.ref_name }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          VERSION="${VERSION#v}"
+          xcodebuild build \
+            -project Lyra.xcodeproj \
+            -scheme Lyra \
+            -configuration Release \
+            -derivedDataPath build \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
+            MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Developer ID Application" \
+            DEVELOPMENT_TEAM="$TEAM" \
+            CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO \
+            OTHER_CODE_SIGN_FLAGS="--timestamp"
+
+      - name: Build unsigned (ad-hoc)
+        if: steps.signing.outputs.signed != 'true'
         env:
           VERSION: ${{ github.ref_name }}
         run: |
@@ -35,19 +119,151 @@ jobs:
             -scheme Lyra \
             -configuration Release \
             -derivedDataPath build \
+            ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO \
             MARKETING_VERSION="$VERSION" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY="-" \
             CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO
-      - name: Package DMG
+
+      - name: Re-sign ad-hoc with entitlements + hardened runtime
+        if: steps.signing.outputs.signed != 'true'
+        run: |
+          APP="build/Build/Products/Release/Lyra.app"
+          codesign --force --deep --sign - \
+            --entitlements Lyra/Lyra.entitlements \
+            --options runtime \
+            "$APP"
+
+      - name: Verify signature and architectures
+        run: |
+          APP="build/Build/Products/Release/Lyra.app"
+          echo "== Architectures =="
+          lipo -archs "$APP/Contents/MacOS/Lyra"
+          ARCHS="$(lipo -archs "$APP/Contents/MacOS/Lyra")"
+          case "$ARCHS" in *arm64*x86_64*|*x86_64*arm64*) echo "Universal binary: OK" ;; *) echo "::error::Not a universal binary: $ARCHS"; exit 1 ;; esac
+          echo "== codesign verify =="
+          codesign --verify --deep --strict --verbose=2 "$APP"
+          echo "== codesign details =="
+          codesign -dvv "$APP" 2>&1
+          echo "== Bundle version =="
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Contents/Info.plist"
+          if [ "${{ steps.signing.outputs.signed }}" = "true" ]; then
+            codesign -dvv "$APP" 2>&1 | grep -q "Authority=Developer ID Application" || { echo "::error::Developer ID authority not found"; exit 1; }
+          else
+            codesign -dvv "$APP" 2>&1 | grep -qi "Signature=adhoc" || { echo "::error::Expected ad-hoc signature"; exit 1; }
+            echo "== spctl (info only — rejection expected for ad-hoc builds) =="
+            spctl -a -vv "$APP" || echo "spctl rejected as expected for ad-hoc build (free route: curl installer avoids quarantine)."
+          fi
+
+      - name: Notarize and staple app
+        if: steps.signing.outputs.signed == 'true'
+        env:
+          API_KEY_B64: ${{ secrets.APPLE_API_KEY_BASE64 }}
+          API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          API_ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          APPLE_ID_SECRET: ${{ secrets.APPLE_ID }}
+          APPLE_PW: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          APP="build/Build/Products/Release/Lyra.app"
+          ditto -c -k --keepParent "$APP" "$RUNNER_TEMP/Lyra-notarize.zip"
+          if [ "${{ steps.signing.outputs.notary_method }}" = "api" ]; then
+            echo "$API_KEY_B64" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
+            xcrun notarytool submit "$RUNNER_TEMP/Lyra-notarize.zip" \
+              --key "$RUNNER_TEMP/AuthKey.p8" --key-id "$API_KEY_ID" --issuer "$API_ISSUER" --wait
+            rm -f "$RUNNER_TEMP/AuthKey.p8"
+          else
+            xcrun notarytool submit "$RUNNER_TEMP/Lyra-notarize.zip" \
+              --apple-id "$APPLE_ID_SECRET" --password "$APPLE_PW" --team-id "$TEAM" --wait
+          fi
+          xcrun stapler staple "$APP"
+          spctl -a -vv "$APP"
+
+      - name: Package DMG and ZIP
+        env:
+          SIGNED: ${{ steps.signing.outputs.signed }}
         run: |
           APP="build/Build/Products/Release/Lyra.app"
           mkdir -p dist/dmg
           cp -R "$APP" dist/dmg/
           ln -s /Applications dist/dmg/Applications
+          if [ "$SIGNED" = "true" ]; then
+            printf '%s\n' \
+              "Lyra — First Launch" \
+              "===================" \
+              "" \
+              "1. Drag Lyra.app onto the Applications folder in this window." \
+              "2. Open Lyra from Applications. It is signed and notarized, so it opens normally with no warnings." \
+              "" \
+              "Lyra lives in your menu bar. Press Control+Command+N for night mode." \
+              > "dist/dmg/First Launch — Read Me.txt"
+          else
+            cat > "dist/dmg/First Launch — Read Me.txt" <<'README'
+          Lyra — First Launch (read this first, it takes 30 seconds)
+          ==========================================================
+
+          EASIEST WAY (recommended — no warnings at all):
+          Open Terminal and paste this one line:
+
+              curl -fsSL https://raw.githubusercontent.com/VivekGitNinja/Lyra/main/scripts/install.sh | bash
+
+          It downloads Lyra, installs it to Applications, and opens it.
+          (Downloads made with curl do not get the browser quarantine flag,
+          so macOS does not block the app.)
+
+          OR INSTALL FROM THIS DMG:
+          1. Drag Lyra.app onto the Applications folder in this window.
+          2. Open Lyra once from Applications. macOS may say it could not
+             verify the app — click Done (do NOT click Move to Bin).
+          3. macOS 15 (Sequoia) / 26 and later:
+               a. Open System Settings > Privacy & Security.
+               b. Scroll down to Security and click "Open Anyway" next to Lyra.
+               c. Confirm with Open Anyway / your password. Lyra opens and
+                  will not ask again.
+             macOS 14 (Sonoma) and earlier:
+               Right-click (Control-click) Lyra.app > Open > Open.
+          4. Terminal alternative (any macOS version):
+               xattr -dr com.apple.quarantine /Applications/Lyra.app
+             then open Lyra normally.
+
+          Lyra lives in your menu bar. Press Control+Command+N for night mode.
+          README
+          fi
           hdiutil create -volname "Lyra" -srcfolder dist/dmg -ov -format UDZO "dist/Lyra-macOS.dmg"
           ditto -c -k --keepParent "$APP" "dist/Lyra-macOS.zip"
           (cd dist && shasum -a 256 Lyra-macOS.dmg Lyra-macOS.zip > SHA256SUMS-macOS.txt)
+          cat dist/SHA256SUMS-macOS.txt
+
+      - name: Sign, notarize and staple DMG
+        if: steps.signing.outputs.signed == 'true'
+        env:
+          API_KEY_B64: ${{ secrets.APPLE_API_KEY_BASE64 }}
+          API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          API_ISSUER: ${{ secrets.APPLE_API_ISSUER_ID }}
+          APPLE_ID_SECRET: ${{ secrets.APPLE_ID }}
+          APPLE_PW: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          codesign --force --sign "Developer ID Application" --timestamp dist/Lyra-macOS.dmg
+          if [ "${{ steps.signing.outputs.notary_method }}" = "api" ]; then
+            echo "$API_KEY_B64" | base64 --decode > "$RUNNER_TEMP/AuthKey.p8"
+            xcrun notarytool submit dist/Lyra-macOS.dmg \
+              --key "$RUNNER_TEMP/AuthKey.p8" --key-id "$API_KEY_ID" --issuer "$API_ISSUER" --wait
+            rm -f "$RUNNER_TEMP/AuthKey.p8"
+          else
+            xcrun notarytool submit dist/Lyra-macOS.dmg \
+              --apple-id "$APPLE_ID_SECRET" --password "$APPLE_PW" --team-id "$TEAM" --wait
+          fi
+          xcrun stapler staple dist/Lyra-macOS.dmg
+          spctl -a -t open --context context:primary-signature -vv dist/Lyra-macOS.dmg
+          (cd dist && shasum -a 256 Lyra-macOS.dmg Lyra-macOS.zip > SHA256SUMS-macOS.txt)
+
+      - name: Clean up signing keychain
+        if: always() && steps.signing.outputs.signed == 'true'
+        run: security delete-keychain "$LYRA_KEYCHAIN" || true
+
       - uses: actions/upload-artifact@v4
         with:
           name: macos
@@ -94,16 +310,58 @@ jobs:
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
+          SIGNED: ${{ needs.macos.outputs.signed }}
         run: |
           TAG="${{ github.ref_name }}"
-          cat > notes.md << 'NOTES'
+          if [ "$SIGNED" = "true" ]; then
+            cat > notes.md <<'NOTES'
           ## Lyra — the best night setup for your music
 
-          **macOS:** download `Lyra-macOS.dmg`, drag Lyra to Applications. First launch: right-click → Open (unsigned build), or run `xattr -dr com.apple.quarantine /Applications/Lyra.app`.
-          **Windows:** download `Lyra-Windows.zip`, unzip, run `Lyra.Windows.exe`. Windows 10 (19041+) or Windows 11.
+          ### macOS (14+)
+          This build is signed with a Developer ID and notarized by Apple, so it opens normally.
+
+          1. Download `Lyra-macOS.dmg` below, open it, and drag Lyra to Applications.
+          2. Open Lyra from Applications. Done.
+
+          Prefer the terminal? One line installs and opens Lyra:
+
+          ```bash
+          curl -fsSL https://raw.githubusercontent.com/VivekGitNinja/Lyra/main/scripts/install.sh | bash
+          ```
+
+          ### Windows (10 19041+ / 11)
+          Download `Lyra-Windows.zip`, unzip, run `Lyra.Windows.exe` (self-contained).
 
           Play something on Spotify / Apple Music (macOS) or any media app (Windows), then open night mode from the menu bar / system tray.
           NOTES
+          else
+            cat > notes.md <<'NOTES'
+          ## Lyra — the best night setup for your music
+
+          ### macOS (14+) — easiest install (recommended)
+          Open Terminal and paste this one line. It downloads Lyra, installs it to Applications, and opens it — no Gatekeeper warning:
+
+          ```bash
+          curl -fsSL https://raw.githubusercontent.com/VivekGitNinja/Lyra/main/scripts/install.sh | bash
+          ```
+
+          Downloads made with curl do not carry the quarantine flag browsers add, so macOS does not block the app. This is the recommended route.
+
+          ### macOS — DMG install
+          1. Download `Lyra-macOS.dmg` below, open it, drag Lyra to Applications.
+          2. Open Lyra once. If macOS says it could not verify the app, click **Done** (not Move to Bin).
+          3. **macOS 15 (Sequoia) / 26+:** System Settings → Privacy & Security → scroll to Security → **Open Anyway** next to Lyra → confirm. Lyra opens and never asks again.
+             **macOS 14 (Sonoma):** right-click Lyra.app → Open → Open.
+          4. Terminal alternative (any version): `xattr -dr com.apple.quarantine /Applications/Lyra.app` then open Lyra.
+
+          The DMG also contains a "First Launch — Read Me.txt" with these steps.
+
+          ### Windows (10 19041+ / 11)
+          Download `Lyra-Windows.zip`, unzip, run `Lyra.Windows.exe` (self-contained).
+
+          Play something on Spotify / Apple Music (macOS) or any media app (Windows), then open night mode from the menu bar / system tray.
+          NOTES
+          fi
           gh release create "$TAG" \
             --repo "${{ github.repository }}" \
             --title "Lyra $TAG" \
