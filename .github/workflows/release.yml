@@ -64,7 +64,7 @@ jobs:
       - name: Publish (self-contained single file)
         run: |
           dotnet publish windows/Lyra.Windows/Lyra.Windows.csproj -c Release -r win-x64 `
-            --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
+            --self-contained true -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true `
             -o publish
       - name: Package ZIP
         shell: pwsh

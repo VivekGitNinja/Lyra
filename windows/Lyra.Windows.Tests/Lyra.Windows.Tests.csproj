@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+
+  <!-- Link the platform-agnostic logic sources directly so the tests run
+       anywhere (the app project targets Windows for SMTC/WASAPI). -->
+  <ItemGroup>
+    <Compile Include="..\Lyra.Windows\Core\Enums.cs" Link="Logic\Enums.cs" />
+    <Compile Include="..\Lyra.Windows\Core\ColorMath.cs" Link="Logic\ColorMath.cs" />
+    <Compile Include="..\Lyra.Windows\Core\PerimeterMath.cs" Link="Logic\PerimeterMath.cs" />
+    <Compile Include="..\Lyra.Windows\Core\Track.cs" Link="Logic\Track.cs" />
+    <Compile Include="..\Lyra.Windows\Core\LyraSettings.cs" Link="Logic\LyraSettings.cs" />
+    <Compile Include="..\Lyra.Windows\Audio\FftAnalyzer.cs" Link="Logic\FftAnalyzer.cs" />
+    <Compile Include="..\Lyra.Windows\Audio\BeatDetector.cs" Link="Logic\BeatDetector.cs" />
+    <Compile Include="..\Lyra.Windows\Lyrics\LyricsParser.cs" Link="Logic\LyricsParser.cs" />
+    <Compile Include="..\Lyra.Windows\Color\DominantColorExtractor.cs" Link="Logic\DominantColorExtractor.cs" />
+  </ItemGroup>
+
+</Project>
