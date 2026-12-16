@@ -16,6 +16,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var sleepTimer = SleepTimerManager()
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // Under XCTest the app is only a test host: skip the engines,
+        // menu bar and hot keys (the audio tap and AppleScript polling
+        // would hang headless CI runners and slow every test run).
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
+            return
+        }
+
         // Dock visibility follows the setting (default: menu-bar only).
         settings.applyDockPolicy()
 
