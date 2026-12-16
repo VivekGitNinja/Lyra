@@ -199,7 +199,7 @@ final class MenuBarController {
     }
 
     @objc private func checkForUpdates() {
-        UpdateChecker.checkAndNotify()
+        Task { @MainActor in UpdateChecker.checkAndNotify() }
     }
 
     @objc private func quit() {

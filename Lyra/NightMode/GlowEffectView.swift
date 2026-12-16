@@ -53,19 +53,7 @@ struct AmbienceLightView: View {
     var body: some View {
         TimelineView(.animation) { timeline in
             let now = timeline.date.timeIntervalSinceReferenceDate
-            let t = now * settings.animationSpeed.timeScale
-            // Gentle breathing: stronger on each beat in Music Sync mode.
-            let mode: AnimationMode = audio.isActive ? settings.animationMode : .idle
-            let breathe: CGFloat
-            switch mode {
-            case .musicSync:
-                breathe = 0.85 + 0.30 * CGFloat(audio.beatPulse)
-            case .none:
-                breathe = 0.7
-            default:
-                breathe = 0.9 + 0.10 * CGFloat(sin(t * 0.9))
-            }
-            let intensity = CGFloat(settings.glowIntensity) * breathe
+            let intensity = CGFloat(settings.glowIntensity) * breatheFactor(now: now)
             GeometryReader { geometry in
                 let w = geometry.size.width
                 let h = geometry.size.height
@@ -84,6 +72,22 @@ struct AmbienceLightView: View {
             }
         }
         .allowsHitTesting(false)
+    }
+
+    /// Gentle breathing factor: stronger on each beat in Music Sync mode.
+    /// (Kept outside the view builder: a switch statement inside a
+    /// TimelineView builder closure breaks Content inference.)
+    private func breatheFactor(now: TimeInterval) -> CGFloat {
+        let t = now * settings.animationSpeed.timeScale
+        let mode: AnimationMode = audio.isActive ? settings.animationMode : .idle
+        switch mode {
+        case .musicSync:
+            return 0.85 + 0.30 * CGFloat(audio.beatPulse)
+        case .none:
+            return 0.7
+        default:
+            return 0.9 + 0.10 * CGFloat(sin(t * 0.9))
+        }
     }
 
     /// One soft radial colour wash centred at `point`.

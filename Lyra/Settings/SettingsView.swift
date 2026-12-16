@@ -147,7 +147,7 @@ struct SettingsView: View {
                         .foregroundColor(.secondary)
                 }
                 Button("Check for Updates…") {
-                    UpdateChecker.checkAndNotify()
+                    Task { @MainActor in UpdateChecker.checkAndNotify() }
                 }
                 Button("Lyra on GitHub") {
                     if let url = URL(string: "https://github.com/VivekGitNinja/Lyra") {
