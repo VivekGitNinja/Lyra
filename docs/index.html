@@ -325,6 +325,9 @@ function drawStars(t){
     sctx.beginPath(); sctx.arc(s.x,s.y,s.r,0,6.29); sctx.fill();
   }
   sctx.globalAlpha = 1;
+  const heroFade = Math.max(0, 1 - (window.scrollY||0)/420);
+  if(heroFade <= 0){ if(shooting){} }
+  sctx.globalAlpha = heroFade;
   const cx = starCv.width*.82, cy = 90, sc = Math.min(190, starCv.width*.16);
   const pts = LYRA.map(([x,y])=>[cx+(x-.5)*sc, cy+y*sc*1.5]);
   sctx.strokeStyle = 'rgba(138,184,255,.35)'; sctx.lineWidth = 1;
@@ -339,6 +342,7 @@ function drawStars(t){
   });
   sctx.fillStyle = 'rgba(233,238,250,.5)'; sctx.font = '11px "IBM Plex Mono"';
   sctx.fillText('VEGA · α LYRAE', pts[0][0]+10, pts[0][1]+4);
+  sctx.globalAlpha = 1;
   if(!shooting && Math.random()<.002) shooting = {x: Math.random()*starCv.width*.7, y: 40+Math.random()*160, p:0};
   if(shooting){
     shooting.p += .016;
@@ -674,7 +678,13 @@ const VIZ = {
     }
   },
   starfield(ctx,w,h,now){
-    const t=now*.001*state.speedScale, n=130;
+    const t=now*.001*state.speedScale, n=230;
+    // faint background dust so the field never looks empty
+    for(let i=0;i<160;i++){
+      const fx=(i*.7548776662)%1, fy=(i*.5698402909)%1;
+      ctx.fillStyle=`rgba(220,232,255,${.06+.1*(.5+.5*Math.sin(t*.8+i))})`;
+      ctx.beginPath(); ctx.arc(fx*w,fy*h,.7,0,6.29); ctx.fill();
+    }
     for(let i=0;i<n;i++){
       const fx=(i*.6180339887)%1, fy=(i*.7548776662)%1;
       const x=fx*w, y=fy*h;
@@ -1016,7 +1026,7 @@ function chips(elId, list, get, set, gold){
     const b=document.createElement('button');
     b.className='chip'+(gold?' gold':'')+(get()===val?' on':'');
     b.textContent=label;
-    b.onclick=()=>{ set(val); refreshChips(); };
+    b.onclick=()=>{ set(val); state.activeScene=null; refreshChips(); };
     el.appendChild(b);
   });
 }
@@ -1030,9 +1040,10 @@ function refreshChips(){
   });
   const sc=document.getElementById('sceneChips'); sc.innerHTML='';
   Object.keys(SCENES).forEach(name=>{
-    const b=document.createElement('button'); b.className='chip gold';
+    const b=document.createElement('button');
+    b.className='chip gold'+(state.activeScene===name?' on':'');
     b.textContent=name[0].toUpperCase()+name.slice(1);
-    b.onclick=()=>{ Object.assign(state,SCENES[name]); state.speedScale=SPEED_LIST.find(s=>s[0]===state.speed)[2]; lastLyricKey=''; refreshChips(); };
+    b.onclick=()=>{ Object.assign(state,SCENES[name]); state.activeScene=name; state.speedScale=SPEED_LIST.find(s=>s[0]===state.speed)[2]; lastLyricKey=''; refreshChips(); };
     sc.appendChild(b);
   });
 }
@@ -1094,9 +1105,9 @@ function fit(cv){
 function drawScene(ctx,w,h,now,viz,glow){
   ctx.fillStyle='#000'; ctx.fillRect(0,0,w,h);
   GLOW[glow](ctx,w,h,now);
-  const vw=Math.min(w*.62,h*1.05), vx=(w-vw)/2, vy=h*.1;
+  const vh=h*.8, vw=Math.min(w*.6,vh*1.25), vx=(w-vw)/2, vy=h*.1;
   ctx.save(); ctx.translate(vx,vy);
-  VIZ[viz](ctx,vw,vw*.72,now);
+  VIZ[viz](ctx,vw,vh,now);
   ctx.restore();
 }
 function frame(now){
